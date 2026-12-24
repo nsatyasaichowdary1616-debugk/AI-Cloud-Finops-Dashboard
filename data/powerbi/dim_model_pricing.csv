@@ -1,0 +1,6 @@
+pricing_id,model_id,model_family,effective_start_date,effective_end_date,input_usd_per_million,read_usd_per_million,write_usd_per_million,output_usd_per_million,rate_basis
+1,atlas-v1,frontier,2025-01-01,2025-03-31,10.000000,1.000000,12.500000,30.000000,illustrative
+2,atlas-v1,frontier,2025-04-01,2025-12-31,8.000000,0.800000,10.000000,24.000000,illustrative
+3,orbit-v1,mid,2025-01-01,2025-12-31,3.000000,0.300000,3.750000,15.000000,illustrative
+4,spark-v1,small,2025-01-01,2025-12-31,0.400000,0.040000,0.500000,1.600000,illustrative
+5,index-v1,embedding,2025-01-01,2025-12-31,0.100000,0.000000,0.000000,0.000000,illustrative
