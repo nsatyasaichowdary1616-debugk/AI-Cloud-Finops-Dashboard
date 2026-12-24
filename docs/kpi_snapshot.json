@@ -1,0 +1,164 @@
+{
+  "start_date": "2025-01-01",
+  "end_date": "2025-06-30",
+  "months": 6,
+  "customers": 20,
+  "features": 5,
+  "tasks": 32968,
+  "subscription_revenue_usd": 30792,
+  "ai_cost_usd": 2995.77,
+  "gross_margin_pct": 90.27,
+  "cost_per_task_usd": 0.09,
+  "negative_customer_count": 4,
+  "modeled_savings_pct": 40.23,
+  "negative_margin_customers": [
+    "org_01",
+    "org_02",
+    "org_03",
+    "org_04"
+  ],
+  "negative_customer_months": 24,
+  "worst_customer_month": [
+    {
+      "principal_id": "org_01",
+      "segment": "Startup",
+      "month": "2025-03",
+      "revenue_usd": 29,
+      "ai_cost_usd": 63.62,
+      "gross_margin_pct": -119.39,
+      "negative_margin": 1,
+      "loss_rank": 1
+    }
+  ],
+  "untagged_rows": 5348,
+  "untagged_usd": 267.53,
+  "untagged_pct": 8.93,
+  "top_shadow_month": [
+    {
+      "month": "2025-06",
+      "credential_id": "cred_01_02",
+      "billing_lines": 62,
+      "untagged_usd": 9.53,
+      "spend_rank": 1
+    }
+  ],
+  "input_cache_hit_pct": 23.83,
+  "input_output_ratio": 10.85,
+  "retry_waste_usd": 170.97,
+  "feature_metrics": [
+    {
+      "feature_id": "research",
+      "input_tokens": 242831490,
+      "read_tokens": 29100930,
+      "write_tokens": 21912606,
+      "uncached_tokens": 191817954,
+      "output_tokens": 9234584,
+      "cache_hit_pct": 11.98,
+      "input_output_ratio": 26.3,
+      "spend_usd": 2239.47,
+      "retry_waste_usd": 125.78
+    },
+    {
+      "feature_id": "classify",
+      "input_tokens": 40958922,
+      "read_tokens": 22461402,
+      "write_tokens": 4163293,
+      "uncached_tokens": 14334227,
+      "output_tokens": 9282449,
+      "cache_hit_pct": 54.84,
+      "input_output_ratio": 4.41,
+      "spend_usd": 255.07,
+      "retry_waste_usd": 15.28
+    },
+    {
+      "feature_id": "summarize",
+      "input_tokens": 39507593,
+      "read_tokens": 21294823,
+      "write_tokens": 4127087,
+      "uncached_tokens": 14085683,
+      "output_tokens": 9019593,
+      "cache_hit_pct": 53.9,
+      "input_output_ratio": 4.38,
+      "spend_usd": 251.61,
+      "retry_waste_usd": 14.12
+    },
+    {
+      "feature_id": "draft",
+      "input_tokens": 39938232,
+      "read_tokens": 22244872,
+      "write_tokens": 3866463,
+      "uncached_tokens": 13826897,
+      "output_tokens": 9225862,
+      "cache_hit_pct": 55.7,
+      "input_output_ratio": 4.33,
+      "spend_usd": 246.04,
+      "retry_waste_usd": 15.79
+    },
+    {
+      "feature_id": "search",
+      "input_tokens": 35813359,
+      "read_tokens": 0,
+      "write_tokens": 0,
+      "uncached_tokens": 35813359,
+      "output_tokens": 0,
+      "cache_hit_pct": 0.0,
+      "input_output_ratio": null,
+      "spend_usd": 3.58,
+      "retry_waste_usd": 0.0
+    }
+  ],
+  "spike_count": 3,
+  "spikes": [
+    {
+      "usage_date": "2025-02-12",
+      "daily_usd": 79.64,
+      "prior_day_usd": 11.89,
+      "retry_usd": 62.63,
+      "prior_7d_avg_usd": 16.25,
+      "anomaly": 1
+    },
+    {
+      "usage_date": "2025-04-09",
+      "daily_usd": 65.2,
+      "prior_day_usd": 14.09,
+      "retry_usd": 53.0,
+      "prior_7d_avg_usd": 13.54,
+      "anomaly": 1
+    },
+    {
+      "usage_date": "2025-06-17",
+      "daily_usd": 71.25,
+      "prior_day_usd": 16.08,
+      "retry_usd": 55.34,
+      "prior_7d_avg_usd": 15.03,
+      "anomaly": 1
+    }
+  ],
+  "scenario": {
+    "target_hit_pct": 50.0,
+    "routed_pct": 100.0,
+    "current_usd": 2995.77,
+    "cache_savings_usd": 745.15,
+    "routing_savings_usd": 460.13,
+    "total_savings_usd": 1205.28,
+    "projected_usd": 1790.49
+  },
+  "audit": {
+    "raw_rows": 60000,
+    "clean_rows": 59700,
+    "quarantined_rows": 300,
+    "raw_usd": 3009.45001,
+    "clean_usd": 2995.773459,
+    "quarantined_usd": 13.676551,
+    "difference_usd": 0.0,
+    "reasons": {
+      "duplicate_event_id": 60,
+      "invalid_token_cache_action": 60,
+      "missing_usage_date": 60,
+      "negative_tokens": 60,
+      "unknown_model_id": 60
+    }
+  },
+  "raw_missing_owners": 5366,
+  "export_bytes": 4744856
+}

@@ -1,0 +1,131 @@
+// Create each measure separately under fact_ai_usage after creating both parameters.
+// Folder 01 | Economics
+
+Total AI Cost =
+SUM ( fact_ai_usage[billed_cost] )
+
+Subscription Revenue =
+SUM ( dim_customer[monthly_subscription_usd] ) * DISTINCTCOUNT ( dim_date[month] )
+
+AI Gross Margin % =
+DIVIDE ( [Subscription Revenue] - [Total AI Cost], [Subscription Revenue] )
+
+Cost per Task =
+DIVIDE ( [Total AI Cost], DISTINCTCOUNT ( fact_ai_usage[task_id] ) )
+
+// Folder 02 | Monitoring
+
+Untagged Spend =
+CALCULATE ( [Total AI Cost], KEEPFILTERS ( ISBLANK ( fact_ai_usage[principal_id] ) ) )
+
+Untagged Spend % =
+DIVIDE ( [Untagged Spend], [Total AI Cost] )
+
+Retry Waste $ =
+CALCULATE ( [Total AI Cost], KEEPFILTERS ( fact_ai_usage[is_retry] = 1 ) )
+
+// Same prior seven complete days as SQL 03. Show a daily average in USD.
+7-Day Rolling Spend =
+VAR DayShown = MAX ( dim_date[usage_date] )
+VAR PriorDays =
+    FILTER ( ALL ( dim_date ),
+        dim_date[usage_date] >= DayShown - 7 && dim_date[usage_date] < DayShown )
+RETURN
+    IF ( COUNTROWS ( PriorDays ) = 7,
+        DIVIDE ( CALCULATE ( [Total AI Cost], REMOVEFILTERS ( dim_date ), PriorDays ), 7 ) )
+
+Spike Spend =
+VAR Baseline = [7-Day Rolling Spend]
+RETURN
+    IF ( NOT ISBLANK ( Baseline ) && [Total AI Cost] > 2 * Baseline, [Total AI Cost] )
+
+MoM Spend Delta % =
+VAR MonthEnd = EOMONTH ( MAX ( dim_date[usage_date] ), 0 )
+VAR PreviousSpend =
+    CALCULATE ( [Total AI Cost],
+        FILTER ( ALL ( dim_date ),
+            EOMONTH ( dim_date[usage_date], 0 ) = EOMONTH ( MonthEnd, -1 ) ) )
+RETURN
+    IF ( HASONEVALUE ( dim_date[month] ),
+        DIVIDE ( [Total AI Cost] - PreviousSpend, PreviousSpend ) )
+
+// Folder 03 | Tokens
+
+Input Tokens =
+CALCULATE ( SUM ( fact_ai_usage[consumed_tokens] ), fact_ai_usage[token_direction] = "Input" )
+
+Output Tokens =
+CALCULATE ( SUM ( fact_ai_usage[consumed_tokens] ), fact_ai_usage[token_direction] = "Output" )
+
+Read Tokens =
+CALCULATE ( [Input Tokens], fact_ai_usage[token_cache_action] = "Read" )
+
+Write Tokens =
+CALCULATE ( [Input Tokens], fact_ai_usage[token_cache_action] = "Write" )
+
+Uncached Tokens =
+CALCULATE ( [Input Tokens], fact_ai_usage[token_cache_action] = "Uncached" )
+
+Input Cache Hit Rate % =
+DIVIDE ( COALESCE ( [Read Tokens], 0 ), [Input Tokens] )
+
+Input:Output Token Ratio =
+DIVIDE ( [Input Tokens], [Output Tokens] )
+
+// Folder 04 | Simulation
+// Disconnected whole-number parameters use a 0 to 100 scale.
+
+Cache Savings =
+VAR TargetHit = SELECTEDVALUE ( 'Hit Target'[Hit Target], 50 ) / 100
+VAR ResearchInput = CALCULATE ( [Input Tokens], KEEPFILTERS ( dim_feature[feature_id] = "research" ) )
+VAR Hits = CALCULATE ( [Read Tokens], KEEPFILTERS ( dim_feature[feature_id] = "research" ) )
+VAR Eligible = CALCULATE ( [Uncached Tokens], KEEPFILTERS ( dim_feature[feature_id] = "research" ) )
+VAR FractionMoved = MIN ( 1, DIVIDE ( MAX ( 0, TargetHit * ResearchInput - Hits ), Eligible, 0 ) )
+VAR FullDiscount =
+    SUMX (
+        FILTER ( fact_ai_usage,
+            fact_ai_usage[feature_id] = "research"
+                && fact_ai_usage[token_direction] = "Input"
+                && fact_ai_usage[token_cache_action] = "Uncached" ),
+        fact_ai_usage[consumed_tokens] / 1000000
+            * ( RELATED ( dim_model_pricing[input_usd_per_million] )
+              - RELATED ( dim_model_pricing[read_usd_per_million] ) )
+    )
+RETURN
+    FractionMoved * COALESCE ( FullDiscount, 0 )
+
+Routing Savings =
+VAR ShareRouted = SELECTEDVALUE ( 'Route Share'[Route Share], 100 ) / 100
+VAR EligibleLines =
+    FILTER ( fact_ai_usage,
+        RELATED ( dim_feature[complexity_tier] ) = "simple"
+            && RELATED ( dim_model_pricing[model_family] ) IN { "frontier", "mid" } )
+VAR FullSavings =
+    SUMX ( EligibleLines,
+        VAR BillDate = fact_ai_usage[usage_date]
+        VAR DirectionName = fact_ai_usage[token_direction]
+        VAR CacheAction = fact_ai_usage[token_cache_action]
+        VAR SmallRate =
+            MAXX (
+                FILTER ( ALL ( dim_model_pricing ),
+                    dim_model_pricing[model_family] = "small"
+                        && dim_model_pricing[effective_start_date] <= BillDate
+                        && dim_model_pricing[effective_end_date] >= BillDate ),
+                SWITCH ( TRUE (),
+                    DirectionName = "Output", dim_model_pricing[output_usd_per_million],
+                    CacheAction = "Read", dim_model_pricing[read_usd_per_million],
+                    CacheAction = "Write", dim_model_pricing[write_usd_per_million],
+                    dim_model_pricing[input_usd_per_million] )
+            )
+        RETURN
+            IF ( NOT ISBLANK ( SmallRate ),
+                fact_ai_usage[billed_cost] - fact_ai_usage[consumed_tokens] * SmallRate / 1000000 )
+    )
+RETURN
+    ShareRouted * COALESCE ( FullSavings, 0 )
+
+Modeled Savings =
+[Cache Savings] + [Routing Savings]
+
+Projected AI Cost =
+[Total AI Cost] - [Modeled Savings]
