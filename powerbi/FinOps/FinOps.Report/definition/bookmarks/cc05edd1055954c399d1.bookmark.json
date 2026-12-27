@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/1.0.0/schema.json",
+  "name": "cc05edd1055954c399d1",
+  "displayName": "Assign owners",
+  "options": {
+    "suppressData": true,
+    "suppressDisplay": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "3352564e861b569c8835",
+    "sections": {
+      "3352564e861b569c8835": {
+        "visualContainers": {}
+      }
+    }
+  }
+}

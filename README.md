@@ -22,7 +22,11 @@ Download [index.html](index.html) using **Download raw file** and open it in a m
 
 To refresh after exporting the star schema, run `python -m src.build_dashboard` from the repository root. The [builder](src/build_dashboard.py) reads the five CSVs into in-memory SQLite, runs the daily anomaly SQL and aggregates the cost pools. It checks counts and spend against the KPI snapshot before embedding the data with the [dashboard source](dashboard/).
 
-The HTML dashboard is separate from the Power BI Desktop build kit. A native PBIX report is still pending.
+## Power BI Desktop
+
+Open the [project instructions](powerbi/START-HERE.md) for the editable [FinOps PBIP](powerbi/FinOps/FinOps.pbip). Download the entire project folder, keep the sibling report and model folders together and refresh in Desktop. The five CSV snapshots are embedded in Power Query. The model includes four relationships, two scenario inputs and 33 measures.
+
+Five main pages cover unit economics, customer margins, alerts, savings and ownership. Account drill-through and a daily tooltip have their own pages. The [DAX check query](powerbi/Check-results.dax) compares 12 results to the SQL case. Desktop execution and PBIX export remain unverified on Linux.
 
 ## Business Problem Solved
 
@@ -142,7 +146,7 @@ python -m src.generate_data && python -m src.load_and_clean
 python -m src.run_sql_and_export && python -m src.generate_preview_charts && python -m src.verify_all
 ```
 
-For Power BI Desktop, import the [five CSVs](data/powerbi/) directly, then follow the [relationship and slicer setup](powerbi/BUILD_GUIDE.md) and add the [DAX measures](powerbi/measures.dax).
+For a manual rebuild in Power BI Desktop, import the [five CSVs](data/powerbi/) directly, then follow the [relationship and slicer setup](powerbi/BUILD_GUIDE.md) and add the [DAX measures](powerbi/measures.dax).
 
 ## Known Limitations & What I'd Scale Next
 

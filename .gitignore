@@ -7,3 +7,7 @@ __pycache__/
 .env
 
 /FinOps-Dashboard.zip
+**/.pbi/
+*.pbix
+/FinOps-PowerBI.zip
+/FinOps-Complete.zip

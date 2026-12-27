@@ -1,0 +1,16 @@
+{
+  "name": "FinOps",
+  "dataColors": [
+    "#315FEA",
+    "#008474",
+    "#EB6B32",
+    "#8355CF",
+    "#53ADCA"
+  ],
+  "foreground": "#132640",
+  "background": "#FFFFFF",
+  "tableAccent": "#315FEA",
+  "good": "#008474",
+  "bad": "#BC412D",
+  "neutral": "#EAA33A"
+}

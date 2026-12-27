@@ -129,3 +129,53 @@ Modeled Savings =
 
 Projected AI Cost =
 [Total AI Cost] - [Modeled Savings]
+
+// Folder 05 | Decisions
+
+Modeled Reduction % =
+DIVIDE ( [Modeled Savings], [Total AI Cost] )
+
+Projected Margin % =
+DIVIDE ( [Subscription Revenue] - [Projected AI Cost], [Subscription Revenue] )
+
+Loss Accounts =
+COALESCE (
+    COUNTROWS (
+        FILTER (
+            VALUES ( dim_customer[principal_id] ),
+            NOT ISBLANK ( dim_customer[principal_id] ) && [AI Gross Margin %] < 0
+        )
+    ), 0
+)
+
+Daily Spikes =
+COALESCE ( COUNTROWS ( FILTER ( VALUES ( dim_date[usage_date] ), NOT ISBLANK ( [Spike Spend] ) ) ), 0 )
+
+Untagged Lines =
+CALCULATE ( COUNTROWS ( fact_ai_usage ), KEEPFILTERS ( ISBLANK ( fact_ai_usage[principal_id] ) ) )
+
+Billing Lines =
+COUNTROWS ( fact_ai_usage )
+
+AI Gross Profit =
+[Subscription Revenue] - [Total AI Cost]
+
+Tasks =
+DISTINCTCOUNT ( fact_ai_usage[task_id] )
+
+Research Read Rate % =
+CALCULATE ( [Input Cache Hit Rate %], KEEPFILTERS ( dim_feature[feature_id] = "research" ) )
+
+Cache Target % =
+SELECTEDVALUE ( 'Hit Target'[Hit Target], 50 ) / 100
+
+Routed Share % =
+SELECTEDVALUE ( 'Route Share'[Route Share], 100 ) / 100
+
+Effective Cache Rate % =
+VAR CurrentReads = CALCULATE ( [Read Tokens], dim_feature[feature_id] = "research" )
+VAR TotalInput = CALCULATE ( [Input Tokens], dim_feature[feature_id] = "research" )
+VAR Available = CALCULATE ( [Uncached Tokens], dim_feature[feature_id] = "research" )
+RETURN IF ( TotalInput > 0,
+    MIN ( DIVIDE ( CurrentReads + Available, TotalInput ),
+        MAX ( [Cache Target %], DIVIDE ( CurrentReads, TotalInput ) ) ) )

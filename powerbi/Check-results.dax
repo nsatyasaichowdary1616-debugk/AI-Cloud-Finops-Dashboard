@@ -1,0 +1,26 @@
+// Run the whole query in Power BI Desktop's DAX query view after refreshing.
+// Expected results come from docs/kpi_snapshot.json, January to June 2025.
+EVALUATE
+VAR NoChange =
+    CALCULATE (
+        [Projected AI Cost],
+        'Hit Target'[Hit Target] = 0,
+        'Route Share'[Route Share] = 0
+    )
+VAR Checks =
+    UNION (
+        ROW ( "Metric", "Billing lines", "Actual", [Billing Lines], "Expected", 59700 ),
+        ROW ( "Metric", "Tasks", "Actual", [Tasks], "Expected", 32968 ),
+        ROW ( "Metric", "Spend USD", "Actual", [Total AI Cost], "Expected", 2995.77 ),
+        ROW ( "Metric", "Revenue USD", "Actual", [Subscription Revenue], "Expected", 30792 ),
+        ROW ( "Metric", "Margin (percent)", "Actual", 100 * [AI Gross Margin %], "Expected", 90.27 ),
+        ROW ( "Metric", "Loss accounts", "Actual", [Loss Accounts], "Expected", 4 ),
+        ROW ( "Metric", "Unassigned USD", "Actual", [Untagged Spend], "Expected", 267.53 ),
+        ROW ( "Metric", "Daily spikes", "Actual", [Daily Spikes], "Expected", 3 ),
+        ROW ( "Metric", "Retry USD", "Actual", [Retry Waste $], "Expected", 170.97 ),
+        ROW ( "Metric", "Savings USD", "Actual", [Modeled Savings], "Expected", 1205.28 ),
+        ROW ( "Metric", "Projected USD", "Actual", [Projected AI Cost], "Expected", 1790.49 ),
+        ROW ( "Metric", "Both controls at zero", "Actual", NoChange, "Expected", 2995.77 )
+    )
+RETURN
+    ADDCOLUMNS ( Checks, "Result", IF ( ROUND ( [Actual], 2 ) = [Expected], "PASS", "CHECK" ) )
