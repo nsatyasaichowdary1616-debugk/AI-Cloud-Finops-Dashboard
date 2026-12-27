@@ -1,5 +1,7 @@
 # FinOps | Power BI Desktop
 
+**Quick start** — [Download the Power BI dashboard (.pbix)](https://raw.githubusercontent.com/nsatyasaichowdary1616-debugk/AI-Cloud-Finops-Dashboard/main/powerbi/AI-Cloud-FinOps-Dashboard.pbix) and open it in Power BI Desktop. Use the project instructions below if you prefer to work with the source files.
+
 This package includes an editable Power BI project (PBIP). It uses synthetic billing for January through June 2025 and illustrative USD model rates. The source includes 59,700 clean billing lines and four dimensions. No online account, API token, database or local CSV path is required to read the embedded snapshot.
 
 ## The pricing decision
@@ -33,6 +35,6 @@ For individual records, use **Table view → fact_ai_usage**. In **Model view**,
 
 ## Verification boundary
 
-The Linux build checked file schemas, references, non-overlapping geometry, the original CSV bytes and the SQLite results. Desktop rendering, Power Query execution, DAX execution, navigation and PBIX export require a Windows Desktop run. No native visual screenshot or Desktop test result is claimed. The walkthrough video demonstrates the independent HTML version.
+The Linux build checked file schemas, references, non-overlapping geometry, the original CSV bytes and the SQLite results. The project owner reported a successful Windows refresh and supplied the PBIX. The archive passed structural checks. Navigation and the 15 DAX checks still need independent confirmation in Desktop. No native visual screenshot or Desktop test result is claimed. The walkthrough video demonstrates the independent HTML version.
 
 Developers can rebuild from the full repository using `python -m src.build_powerbi`. Work on a copy before regenerating because the generator writes the model and report definitions. The manual build guide is an alternative for recreating three core pages from scratch.

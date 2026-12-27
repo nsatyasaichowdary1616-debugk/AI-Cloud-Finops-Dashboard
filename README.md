@@ -2,7 +2,7 @@
 
 **A 90.27% AI gross margin hid a $456.07 shortfall across four Startup accounts.** Over six months those accounts generated $888 in revenue and incurred $1,344.07 in attributed AI costs. Each lost money in every month.
 
-[Open in Power BI Desktop](powerbi/START-HERE.md) · [Report project](powerbi/FinOps/) · [DAX measures](powerbi/measures.dax) · [SQL evidence](sql/06_pricing_shortfall.sql) · [Executive brief](docs/executive_brief.md)
+**[Download the Power BI dashboard (.pbix)](https://raw.githubusercontent.com/nsatyasaichowdary1616-debugk/AI-Cloud-Finops-Dashboard/main/powerbi/AI-Cloud-FinOps-Dashboard.pbix)** · [Setup guide](powerbi/START-HERE.md) · [Report project](powerbi/FinOps/) · [DAX measures](powerbi/measures.dax) · [SQL evidence](sql/06_pricing_shortfall.sql) · [Executive brief](docs/executive_brief.md)
 
 ## Decision for Finance and Engineering
 
@@ -12,7 +12,9 @@ This is a synthetic B2B SaaS case covering January–June 2025 with illustrative
 
 ## Explore the Power BI report
 
-Download the full repository, extract it and open **`powerbi/FinOps/FinOps.pbip`** in Power BI Desktop on Windows. Keep both sibling folders with it. Select **Home → Refresh** to load the embedded snapshots.
+Open the downloaded PBIX in **Power BI Desktop for Windows**. Start on Overview with Month and Plan set to All. The saved file includes the model, so you can skip CSV import.
+
+For the editable source project, download the full repository, extract it and open **`powerbi/FinOps/FinOps.pbip`** in Power BI Desktop on Windows. Keep both sibling folders with it. Select **Home → Refresh** to load the embedded snapshots.
 
 | Report page | Try this | Decision |
 | --- | --- | --- |
@@ -24,7 +26,7 @@ Download the full repository, extract it and open **`powerbi/FinOps/FinOps.pbip`
 
 **How to read the shortfall.** Calculate each subscriber’s revenue less attributed AI costs across the selected months. Add only the deficits. Profitable accounts cannot cancel them. Monthly shortfalls can sum to a different number if an account recovers later.
 
-**Verification.** Local checks cover source data, file structure and visual bindings. Run the [15-result DAX query](powerbi/Check-results.dax) in Desktop to check the model. Desktop rendering, DAX execution and PBIX export remain unverified on Linux.
+**Verification.** Local checks cover source data, file structure and visual bindings. Run the [15-result DAX query](powerbi/Check-results.dax) in Desktop to check the model. The exported PBIX passed archive integrity checks and contains seven pages, 69 visual definitions and an embedded data model. The Desktop DAX checks remain unconfirmed.
 
 ## Key Business Findings
 

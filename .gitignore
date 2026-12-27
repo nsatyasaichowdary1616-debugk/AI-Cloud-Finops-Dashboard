@@ -9,5 +9,6 @@ __pycache__/
 /FinOps-Dashboard.zip
 **/.pbi/
 *.pbix
+!/powerbi/AI-Cloud-FinOps-Dashboard.pbix
 /FinOps-PowerBI.zip
 /FinOps-Complete.zip
