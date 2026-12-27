@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>FinOps · AI Cost Observatory</title>
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  --blue: #315fea;
+  --ink: #142441;
+  --muted: #617089;
+  --border: #e0e6ef;
+  --green: #008773;
+  --red: #c34538;
+  --rail: 218px;
+  font:
+    14px/1.45 "Segoe UI",
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: #f4f7fb;
+  font-variant-numeric: tabular-nums;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--blue);
+}
+button,
+select {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 13px;
+  background: white;
+  font-weight: 600;
+  transition: 0.17s;
+}
+button:hover,
+select:hover {
+  border-color: #9ab2f4;
+  color: #224cd2;
+  background: #f6f9ff;
+}
+button:active {
+  transform: translateY(1px);
+}
+:focus-visible {
+  outline: 3px solid #60b8ff;
+  outline-offset: 2px;
+}
+svg {
+  display: block;
+}
+aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  background: #0e1d35;
+  color: #fff;
+  width: var(--rail);
+  display: flex;
+  flex-direction: column;
+  padding: 30px 16px 22px;
+  overflow: auto;
+}
+.brand,
+.tools,
+header,
+.row,
+.cardhead,
+.legend,
+.switch,
+button,
+nav button,
+.key,
+aside b,
+#dates {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.brand {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  padding: 0 10px 34px;
+}
+.cap,
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  font-weight: 700;
+  color: #899ebd;
+  text-transform: uppercase;
+}
+.cap {
+  margin: 8px 12px 14px;
+}
+nav button,
+aside button {
+  background: none;
+  color: #c5d0e3;
+  border-color: transparent;
+  width: 100%;
+  margin-bottom: 5px;
+  padding: 12px;
+  gap: 12px;
+  font-weight: 500;
+  text-align: left;
+}
+aside button:hover {
+  background: #1c3252;
+  color: #fff;
+  border-color: transparent;
+}
+nav button.active {
+  background: #243c61;
+  color: #fff;
+  box-shadow: inset 3px 0 #51dbbe;
+}
+nav .active svg {
+  color: #59e3c8;
+}
+.foot {
+  margin-top: auto;
+  padding: 23px 10px 0;
+  border-top: 1px solid #283954;
+}
+.foot .cap {
+  margin: 0 0 15px;
+}
+.foot i,
+.dot {
+  display: inline-block;
+  background: #41d8bc;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+.foot p {
+  line-height: 1.8;
+  color: #a7bad5;
+  margin: 8px 0 12px;
+  font-size: 13px;
+}
+.foot button {
+  padding: 4px 0;
+  color: #66e2c9;
+  font-size: 13px;
+}
+main {
+  margin-left: var(--rail);
+  max-width: 1750px;
+  padding: 28px clamp(18px, 2.4vw, 46px);
+}
+header,
+.row,
+.cardhead {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+header {
+  margin-bottom: 23px;
+  gap: 15px;
+}
+h1 {
+  font-size: clamp(25px, 2.2vw, 35px);
+  letter-spacing: -1px;
+  line-height: 1.2;
+  margin-top: 5px;
+}
+.eyebrow {
+  color: var(--muted);
+}
+#dates {
+  position: relative;
+}
+#dates svg {
+  position: absolute;
+  left: 12px;
+  pointer-events: none;
+}
+#period {
+  padding-left: 38px;
+  height: 41px;
+}
+#export,
+.primary {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+  box-shadow: 0 2px 4px #21479020;
+}
+#export:hover,
+.primary:hover {
+  background: #204bd2;
+}
+#view,
+.grid,
+.cards,
+.stack {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.grid {
+  grid-template-columns: minmax(0, 1.78fr) minmax(315px, 1fr);
+}
+.equal {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+section,
+dialog {
+  border: 1px solid var(--border);
+  background: #fff;
+  box-shadow: 0 2px 5px #182d4b05;
+  border-radius: 14px;
+  padding: 21px;
+  min-width: 0;
+}
+h2 {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+h3 {
+  font-size: 15px;
+}
+p,
+small,
+footer,
+.muted,
+.legend {
+  color: var(--muted);
+  font-size: 13px;
+}
+p {
+  line-height: 1.6;
+}
+footer {
+  padding: 20px 0 0;
+  font-size: 12px;
+}
+.cardhead {
+  margin-bottom: 15px;
+}
+.kpi {
+  padding: 17px 19px;
+  position: relative;
+}
+.kpi .row {
+  font-size: 13px;
+  font-weight: 600;
+  color: #506079;
+  flex-wrap: nowrap;
+}
+.icon {
+  width: 32px;
+  height: 32px;
+  background: var(--tint);
+  color: var(--tone);
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.value {
+  font-size: clamp(23px, 2vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.9px;
+  margin: 5px 0;
+}
+.kpi small {
+  font-size: 12px;
+}
+.good {
+  color: var(--green);
+}
+.bad {
+  color: var(--red);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff1e8;
+  color: #af4b16;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.switch {
+  background: #f1f4f9;
+  padding: 3px;
+  border-radius: 8px;
+  gap: 0;
+}
+.switch button,
+.link,
+.mix button {
+  background: none;
+  border: 0;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.switch button.active {
+  background: white;
+  color: var(--blue);
+  box-shadow: 0 1px 4px #172c5520;
+  border-radius: 5px;
+}
+.link {
+  color: #2859de;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.link:hover {
+  text-decoration: underline;
+}
+.legend {
+  font-size: 12px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.key {
+  gap: 6px;
+}
+.line {
+  width: 17px;
+  border-top: 3px solid var(--blue);
+}
+.dash {
+  border-top: 2px dashed #07a789;
+}
+.plot {
+  margin-top: 13px;
+  position: relative;
+}
+.plot svg {
+  width: 100%;
+  height: 245px;
+  overflow: visible;
+}
+.plot text {
+  font: 11px Arial;
+  fill: #667690;
+}
+.plot circle {
+  cursor: pointer;
+}
+#tip {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  background: #10213c;
+  color: white;
+  border-radius: 10px;
+  box-shadow: 0 5px 20px #15223821;
+  padding: 12px 15px;
+  font-size: 13px;
+  line-height: 1.75;
+}
+.ring {
+  width: 150px;
+  aspect-ratio: 1;
+  margin: 10px auto 14px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.ring > div {
+  width: 74%;
+  height: 74%;
+  background: white;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border-radius: 50%;
+}
+.ring b {
+  font-size: 18px;
+  letter-spacing: -0.5px;
+}
+.mix button {
+  display: grid;
+  grid-template-columns: 12px 1fr auto 46px;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  padding: 5px;
+  color: var(--ink);
+  font-weight: 500;
+}
+.mix button:hover,
+tbody tr[data-id]:hover {
+  background: #f0f5ff;
+}
+.mix button span:last-child {
+  text-align: right;
+  color: var(--muted);
+}
+.scroll {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  white-space: nowrap;
+  text-align: right;
+}
+td,
+th {
+  padding: 12px 10px;
+  border-bottom: 1px solid #ebeff5;
+}
+th {
+  background: #f6f8fc;
+  color: #596b86;
+  font-size: 12px;
+  font-weight: 600;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+tr:last-child td {
+  border: 0;
+}
+tbody tr[data-id] {
+  cursor: pointer;
+}
+td .link {
+  padding: 0;
+}
+.track {
+  height: 9px;
+  background: #edf1f8;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 9px 0 16px;
+  display: flex;
+}
+.track div {
+  height: 100%;
+  border-radius: inherit;
+}
+.amount {
+  font-size: 32px;
+  color: var(--green);
+  letter-spacing: -1px;
+  font-weight: 700;
+}
+.saving {
+  border-color: #c5e5e1;
+  background: linear-gradient(125deg, #f2fcfa, white 76%);
+}
+.saving .track {
+  height: 14px;
+  margin: 18px 0;
+}
+.saving .track div {
+  border-radius: 0;
+}
+.saving .row {
+  margin: 9px 0;
+}
+.saving .primary {
+  margin-top: 18px;
+}
+input[type="range"] {
+  width: 100%;
+  margin: 16px 0 24px;
+  cursor: pointer;
+}
+input[type="search"] {
+  border: 1px solid #d5dfec;
+  padding: 9px;
+  border-radius: 8px;
+  max-width: 100%;
+}
+.info {
+  border-left: 3px solid #648ff8;
+  background: #edf4ff;
+  color: #304c7b;
+  padding: 13px 16px;
+  border-radius: 4px 9px 9px 4px;
+}
+dialog {
+  width: min(540px, 94vw);
+  color: var(--ink);
+  padding: 28px;
+  max-height: 90vh;
+}
+dialog::backdrop {
+  background: #0b193f66;
+}
+#close {
+  float: right;
+  font-size: 21px;
+  padding: 1px 9px;
+}
+dialog h2 {
+  font-size: 23px;
+  margin: 0 35px 14px 0;
+}
+dialog p,
+.stack > p {
+  margin: 8px 0;
+}
+dialog table {
+  margin-top: 15px;
+}
+@media (max-width: 1180px) {
+  :root {
+    --rail: 184px;
+  }
+  aside {
+    padding-inline: 9px;
+  }
+  nav button {
+    gap: 8px;
+    padding: 11px 8px;
+    font-size: 13px;
+  }
+  .cards,
+  .grid,
+  #view {
+    gap: 12px;
+  }
+  section,
+  .kpi {
+    padding: 15px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(290px, 1fr);
+  }
+  .kpi .row {
+    font-size: 12px;
+  }
+}
+@media (max-width: 1000px) {
+  aside {
+    position: static;
+    width: 100%;
+    padding: 12px 16px;
+  }
+  .brand {
+    padding: 0 4px 10px;
+    font-size: 21px;
+  }
+  .brand svg {
+    width: 26px;
+    height: 27px;
+  }
+  .cap,
+  .foot {
+    display: none;
+  }
+  nav {
+    display: flex;
+    overflow: auto;
+  }
+  nav button {
+    white-space: nowrap;
+    margin: 0;
+    width: auto;
+  }
+  main {
+    margin: 0;
+    padding: 18px;
+  }
+  .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .ring {
+    width: 162px;
+  }
+  .mix {
+    max-width: 550px;
+    margin: auto;
+  }
+}
+@media (max-width: 580px) {
+  main {
+    padding: 15px 10px;
+  }
+  header {
+    margin: 4px 3px 16px;
+  }
+  .cards,
+  .grid,
+  #view {
+    gap: 9px;
+  }
+  .tools {
+    font-size: 12px;
+  }
+  .kpi {
+    padding: 12px 9px;
+  }
+  .value {
+    font-size: 22px;
+  }
+  .kpi .icon {
+    display: none;
+  }
+  .kpi small {
+    font-size: 11px;
+  }
+  .plot svg {
+    height: 200px;
+  }
+  .legend {
+    gap: 8px;
+  }
+  .cardhead {
+    gap: 8px;
+  }
+  .cardhead h2 {
+    font-size: 16px;
+  }
+  section {
+    padding: 14px;
+  }
+  #period {
+    height: 37px;
+  }
+  .tools {
+    flex-wrap: wrap;
+  }
+  td,
+  th {
+    padding: 10px 7px;
+  }
+}
+@media (max-width: 1000px) {
+  .brand::after {
+    content: "Synthetic data · USD";
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: #c3d4eb;
+  }
+}
+.plot {
+  height: 245px;
+}
+.plot svg {
+  height: 100%;
+}
+@media (max-width: 580px) {
+  .plot {
+    height: 200px;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+  }
+  nav button {
+    padding: 7px 6px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  nav button svg {
+    width: 14px;
+  }
+  aside {
+    padding: 10px 6px;
+  }
+  .brand {
+    padding: 0 10px 8px;
+  }
+}
+</style></head>
+<body>
+<aside>
+<div class="brand"><svg width="35" height="36" viewBox="0 0 36 36" aria-hidden="true"><path fill="#4ce3c3" d="M1 17l9-5v18l-9 5zm12-7 9-5v18l-9 5zm12-5 9-5v18l-9 5z"/></svg>FinOps</div>
+<div class="cap">Cost observatory</div><nav></nav>
+<div class="foot"><div class="cap">Data source</div><b><i></i>Synthetic usage</b><p>Jan – Jun 2025 · USD<br>Illustrative model rates</p><button data-go="quality">View data audit →</button></div>
+</aside>
+<main><header><div><div class="eyebrow">AI &amp; CLOUD &nbsp; / &nbsp; FINOPS</div><h1></h1></div>
+<div class="tools"><label id="dates"><select id="period" aria-label="Reporting period"></select></label><button id="export">Export CSV</button></div></header>
+<div id="view"></div><footer>USD · Synthetic billing data · Modeled savings assume fixed usage and exclude retry removal.</footer>
+</main>
+<dialog aria-labelledby="title"><button id="close" aria-label="Close">×</button><div id="details"></div></dialog>
+<div id="tip" hidden></div>
+<script>const DATA={"months":[{"month":"2025-01","spend":550.849964,"lines":9451,"tasks":5228,"retry":0.0,"inputs":65142327,"hits":14643361,"shadow":40.682552,"missing":833,"research":40788120,"reads":4382676,"eligible":32225748,"pool":290.031732,"routing":76.17453038},{"month":"2025-02","spend":529.849476,"lines":9789,"tasks":5386,"retry":62.629103,"inputs":64106979,"hits":15212147,"shadow":49.134701,"missing":864,"research":38873694,"reads":4489026,"eligible":31334562,"pool":282.011058,"routing":78.73504154},{"month":"2025-03","spend":513.078821,"lines":9697,"tasks":5388,"retry":0.0,"inputs":62680574,"hits":15209801,"shadow":47.044132,"missing":888,"research":36753144,"reads":4165044,"eligible":29341770,"pool":264.07593,"routing":83.05739396},{"month":"2025-04","spend":463.78679,"lines":10307,"tasks":5680,"retry":53.00297,"inputs":69422920,"hits":17629637,"shadow":42.29499,"missing":941,"research":42295464,"reads":6038076,"eligible":32867436,"pool":236.6455392,"routing":73.96878494},{"month":"2025-05","spend":451.357366,"lines":9788,"tasks":5437,"retry":0.0,"inputs":66091474,"hits":14780066,"shadow":40.387612,"missing":813,"research":40068618,"reads":3977388,"eligible":32129910,"pool":231.335352,"routing":70.25900082},{"month":"2025-06","spend":486.851042,"lines":10668,"tasks":5849,"retry":55.337126,"inputs":71605322,"hits":17627015,"shadow":47.984495,"missing":1009,"research":44052450,"reads":6048720,"eligible":33918528,"pool":244.2134016,"routing":77.93915114}],"audit":{"raw_rows":60000,"clean_rows":59700,"quarantined_rows":300,"raw_usd":3009.45001,"clean_usd":2995.773459,"quarantined_usd":13.676551,"difference_usd":0.0,"reasons":{"duplicate_event_id":60,"invalid_token_cache_action":60,"missing_usage_date":60,"negative_tokens":60,"unknown_model_id":60}},"daily":[{"usage_date":"2025-01-01","daily_usd":19.04,"prior_day_usd":null,"retry_usd":0.0,"prior_7d_avg_usd":null,"anomaly":0},{"usage_date":"2025-01-02","daily_usd":16.46,"prior_day_usd":19.04,"retry_usd":0.0,"prior_7d_avg_usd":null,"anomaly":0},{"usage_date":"2025-01-03","daily_usd":17.02,"prior_day_usd":16.46,"retry_usd":0.0,"prior_7d_avg_usd":null,"anomaly":0},{"usage_date":"2025-01-04","daily_usd":20.39,"prior_day_usd":17.02,"retry_usd":0.0,"prior_7d_avg_usd":null,"anomaly":0},{"usage_date":"2025-01-05","daily_usd":18.14,"prior_day_usd":20.39,"retry_usd":0.0,"prior_7d_avg_usd":null,"anomaly":0},{"usage_date":"2025-01-06","daily_usd":18.84,"prior_day_usd":18.14,"retry_usd":0.0,"prior_7d_avg_usd":null,"anomaly":0},{"usage_date":"2025-01-07","daily_usd":20.31,"prior_day_usd":18.84,"retry_usd":0.0,"prior_7d_avg_usd":null,"anomaly":0},{"usage_date":"2025-01-08","daily_usd":14.76,"prior_day_usd":20.31,"retry_usd":0.0,"prior_7d_avg_usd":18.6,"anomaly":0},{"usage_date":"2025-01-09","daily_usd":13.32,"prior_day_usd":14.76,"retry_usd":0.0,"prior_7d_avg_usd":17.99,"anomaly":0},{"usage_date":"2025-01-10","daily_usd":21.85,"prior_day_usd":13.32,"retry_usd":0.0,"prior_7d_avg_usd":17.54,"anomaly":0},{"usage_date":"2025-01-11","daily_usd":14.46,"prior_day_usd":21.85,"retry_usd":0.0,"prior_7d_avg_usd":18.23,"anomaly":0},{"usage_date":"2025-01-12","daily_usd":11.53,"prior_day_usd":14.46,"retry_usd":0.0,"prior_7d_avg_usd":17.38,"anomaly":0},{"usage_date":"2025-01-13","daily_usd":15.75,"prior_day_usd":11.53,"retry_usd":0.0,"prior_7d_avg_usd":16.44,"anomaly":0},{"usage_date":"2025-01-14","daily_usd":15.23,"prior_day_usd":15.75,"retry_usd":0.0,"prior_7d_avg_usd":16.0,"anomaly":0},{"usage_date":"2025-01-15","daily_usd":18.59,"prior_day_usd":15.23,"retry_usd":0.0,"prior_7d_avg_usd":15.27,"anomaly":0},{"usage_date":"2025-01-16","daily_usd":16.67,"prior_day_usd":18.59,"retry_usd":0.0,"prior_7d_avg_usd":15.82,"anomaly":0},{"usage_date":"2025-01-17","daily_usd":17.68,"prior_day_usd":16.67,"retry_usd":0.0,"prior_7d_avg_usd":16.3,"anomaly":0},{"usage_date":"2025-01-18","daily_usd":12.65,"prior_day_usd":17.68,"retry_usd":0.0,"prior_7d_avg_usd":15.7,"anomaly":0},{"usage_date":"2025-01-19","daily_usd":20.55,"prior_day_usd":12.65,"retry_usd":0.0,"prior_7d_avg_usd":15.44,"anomaly":0},{"usage_date":"2025-01-20","daily_usd":18.51,"prior_day_usd":20.55,"retry_usd":0.0,"prior_7d_avg_usd":16.73,"anomaly":0},{"usage_date":"2025-01-21","daily_usd":15.96,"prior_day_usd":18.51,"retry_usd":0.0,"prior_7d_avg_usd":17.13,"anomaly":0},{"usage_date":"2025-01-22","daily_usd":17.5,"prior_day_usd":15.96,"retry_usd":0.0,"prior_7d_avg_usd":17.23,"anomaly":0},{"usage_date":"2025-01-23","daily_usd":24.95,"prior_day_usd":17.5,"retry_usd":0.0,"prior_7d_avg_usd":17.07,"anomaly":0},{"usage_date":"2025-01-24","daily_usd":19.03,"prior_day_usd":24.95,"retry_usd":0.0,"prior_7d_avg_usd":18.26,"anomaly":0},{"usage_date":"2025-01-25","daily_usd":21.41,"prior_day_usd":19.03,"retry_usd":0.0,"prior_7d_avg_usd":18.45,"anomaly":0},{"usage_date":"2025-01-26","daily_usd":17.34,"prior_day_usd":21.41,"retry_usd":0.0,"prior_7d_avg_usd":19.7,"anomaly":0},{"usage_date":"2025-01-27","daily_usd":15.88,"prior_day_usd":17.34,"retry_usd":0.0,"prior_7d_avg_usd":19.24,"anomaly":0},{"usage_date":"2025-01-28","daily_usd":12.27,"prior_day_usd":15.88,"retry_usd":0.0,"prior_7d_avg_usd":18.87,"anomaly":0},{"usage_date":"2025-01-29","daily_usd":19.23,"prior_day_usd":12.27,"retry_usd":0.0,"prior_7d_avg_usd":18.34,"anomaly":0},{"usage_date":"2025-01-30","daily_usd":23.92,"prior_day_usd":19.23,"retry_usd":0.0,"prior_7d_avg_usd":18.59,"anomaly":0},{"usage_date":"2025-01-31","daily_usd":21.6,"prior_day_usd":23.92,"retry_usd":0.0,"prior_7d_avg_usd":18.44,"anomaly":0},{"usage_date":"2025-02-01","daily_usd":18.3,"prior_day_usd":21.6,"retry_usd":0.0,"prior_7d_avg_usd":18.81,"anomaly":0},{"usage_date":"2025-02-02","daily_usd":20.89,"prior_day_usd":18.3,"retry_usd":0.0,"prior_7d_avg_usd":18.36,"anomaly":0},{"usage_date":"2025-02-03","daily_usd":16.78,"prior_day_usd":20.89,"retry_usd":0.0,"prior_7d_avg_usd":18.87,"anomaly":0},{"usage_date":"2025-02-04","daily_usd":16.0,"prior_day_usd":16.78,"retry_usd":0.0,"prior_7d_avg_usd":19.0,"anomaly":0},{"usage_date":"2025-02-05","daily_usd":13.17,"prior_day_usd":16.0,"retry_usd":0.0,"prior_7d_avg_usd":19.53,"anomaly":0},{"usage_date":"2025-02-06","daily_usd":17.17,"prior_day_usd":13.17,"retry_usd":0.0,"prior_7d_avg_usd":18.67,"anomaly":0},{"usage_date":"2025-02-07","daily_usd":18.55,"prior_day_usd":17.17,"retry_usd":0.0,"prior_7d_avg_usd":17.7,"anomaly":0},{"usage_date":"2025-02-08","daily_usd":17.26,"prior_day_usd":18.55,"retry_usd":0.0,"prior_7d_avg_usd":17.27,"anomaly":0},{"usage_date":"2025-02-09","daily_usd":20.05,"prior_day_usd":17.26,"retry_usd":0.0,"prior_7d_avg_usd":17.12,"anomaly":0},{"usage_date":"2025-02-10","daily_usd":15.69,"prior_day_usd":20.05,"retry_usd":0.0,"prior_7d_avg_usd":17.0,"anomaly":0},{"usage_date":"2025-02-11","daily_usd":11.89,"prior_day_usd":15.69,"retry_usd":0.0,"prior_7d_avg_usd":16.84,"anomaly":0},{"usage_date":"2025-02-12","daily_usd":79.64,"prior_day_usd":11.89,"retry_usd":62.63,"prior_7d_avg_usd":16.25,"anomaly":1},{"usage_date":"2025-02-13","daily_usd":20.63,"prior_day_usd":79.64,"retry_usd":0.0,"prior_7d_avg_usd":25.75,"anomaly":0},{"usage_date":"2025-02-14","daily_usd":15.98,"prior_day_usd":20.63,"retry_usd":0.0,"prior_7d_avg_usd":26.24,"anomaly":0},{"usage_date":"2025-02-15","daily_usd":14.2,"prior_day_usd":15.98,"retry_usd":0.0,"prior_7d_avg_usd":25.88,"anomaly":0},{"usage_date":"2025-02-16","daily_usd":13.91,"prior_day_usd":14.2,"retry_usd":0.0,"prior_7d_avg_usd":25.44,"anomaly":0},{"usage_date":"2025-02-17","daily_usd":11.43,"prior_day_usd":13.91,"retry_usd":0.0,"prior_7d_avg_usd":24.56,"anomaly":0},{"usage_date":"2025-02-18","daily_usd":19.34,"prior_day_usd":11.43,"retry_usd":0.0,"prior_7d_avg_usd":23.96,"anomaly":0},{"usage_date":"2025-02-19","daily_usd":14.36,"prior_day_usd":19.34,"retry_usd":0.0,"prior_7d_avg_usd":25.02,"anomaly":0},{"usage_date":"2025-02-20","daily_usd":20.66,"prior_day_usd":14.36,"retry_usd":0.0,"prior_7d_avg_usd":15.69,"anomaly":0},{"usage_date":"2025-02-21","daily_usd":19.33,"prior_day_usd":20.66,"retry_usd":0.0,"prior_7d_avg_usd":15.7,"anomaly":0},{"usage_date":"2025-02-22","daily_usd":16.96,"prior_day_usd":19.33,"retry_usd":0.0,"prior_7d_avg_usd":16.18,"anomaly":0},{"usage_date":"2025-02-23","daily_usd":15.22,"prior_day_usd":16.96,"retry_usd":0.0,"prior_7d_avg_usd":16.57,"anomaly":0},{"usage_date":"2025-02-24","daily_usd":15.27,"prior_day_usd":15.22,"retry_usd":0.0,"prior_7d_avg_usd":16.76,"anomaly":0},{"usage_date":"2025-02-25","daily_usd":16.08,"prior_day_usd":15.27,"retry_usd":0.0,"prior_7d_avg_usd":17.31,"anomaly":0},{"usage_date":"2025-02-26","daily_usd":19.58,"prior_day_usd":16.08,"retry_usd":0.0,"prior_7d_avg_usd":16.84,"anomaly":0},{"usage_date":"2025-02-27","daily_usd":17.79,"prior_day_usd":19.58,"retry_usd":0.0,"prior_7d_avg_usd":17.59,"anomaly":0},{"usage_date":"2025-02-28","daily_usd":13.72,"prior_day_usd":17.79,"retry_usd":0.0,"prior_7d_avg_usd":17.17,"anomaly":0},{"usage_date":"2025-03-01","daily_usd":12.46,"prior_day_usd":13.72,"retry_usd":0.0,"prior_7d_avg_usd":16.37,"anomaly":0},{"usage_date":"2025-03-02","daily_usd":21.81,"prior_day_usd":12.46,"retry_usd":0.0,"prior_7d_avg_usd":15.73,"anomaly":0},{"usage_date":"2025-03-03","daily_usd":15.08,"prior_day_usd":21.81,"retry_usd":0.0,"prior_7d_avg_usd":16.67,"anomaly":0},{"usage_date":"2025-03-04","daily_usd":18.25,"prior_day_usd":15.08,"retry_usd":0.0,"prior_7d_avg_usd":16.64,"anomaly":0},{"usage_date":"2025-03-05","daily_usd":13.2,"prior_day_usd":18.25,"retry_usd":0.0,"prior_7d_avg_usd":16.95,"anomaly":0},{"usage_date":"2025-03-06","daily_usd":20.13,"prior_day_usd":13.2,"retry_usd":0.0,"prior_7d_avg_usd":16.04,"anomaly":0},{"usage_date":"2025-03-07","daily_usd":18.98,"prior_day_usd":20.13,"retry_usd":0.0,"prior_7d_avg_usd":16.38,"anomaly":0},{"usage_date":"2025-03-08","daily_usd":20.64,"prior_day_usd":18.98,"retry_usd":0.0,"prior_7d_avg_usd":17.13,"anomaly":0},{"usage_date":"2025-03-09","daily_usd":13.95,"prior_day_usd":20.64,"retry_usd":0.0,"prior_7d_avg_usd":18.3,"anomaly":0},{"usage_date":"2025-03-10","daily_usd":18.45,"prior_day_usd":13.95,"retry_usd":0.0,"prior_7d_avg_usd":17.18,"anomaly":0},{"usage_date":"2025-03-11","daily_usd":20.29,"prior_day_usd":18.45,"retry_usd":0.0,"prior_7d_avg_usd":17.66,"anomaly":0},{"usage_date":"2025-03-12","daily_usd":16.87,"prior_day_usd":20.29,"retry_usd":0.0,"prior_7d_avg_usd":17.95,"anomaly":0},{"usage_date":"2025-03-13","daily_usd":15.88,"prior_day_usd":16.87,"retry_usd":0.0,"prior_7d_avg_usd":18.47,"anomaly":0},{"usage_date":"2025-03-14","daily_usd":24.04,"prior_day_usd":15.88,"retry_usd":0.0,"prior_7d_avg_usd":17.87,"anomaly":0},{"usage_date":"2025-03-15","daily_usd":15.96,"prior_day_usd":24.04,"retry_usd":0.0,"prior_7d_avg_usd":18.59,"anomaly":0},{"usage_date":"2025-03-16","daily_usd":11.41,"prior_day_usd":15.96,"retry_usd":0.0,"prior_7d_avg_usd":17.92,"anomaly":0},{"usage_date":"2025-03-17","daily_usd":15.47,"prior_day_usd":11.41,"retry_usd":0.0,"prior_7d_avg_usd":17.56,"anomaly":0},{"usage_date":"2025-03-18","daily_usd":18.94,"prior_day_usd":15.47,"retry_usd":0.0,"prior_7d_avg_usd":17.13,"anomaly":0},{"usage_date":"2025-03-19","daily_usd":16.11,"prior_day_usd":18.94,"retry_usd":0.0,"prior_7d_avg_usd":16.94,"anomaly":0},{"usage_date":"2025-03-20","daily_usd":20.7,"prior_day_usd":16.11,"retry_usd":0.0,"prior_7d_avg_usd":16.83,"anomaly":0},{"usage_date":"2025-03-21","daily_usd":14.78,"prior_day_usd":20.7,"retry_usd":0.0,"prior_7d_avg_usd":17.52,"anomaly":0},{"usage_date":"2025-03-22","daily_usd":19.57,"prior_day_usd":14.78,"retry_usd":0.0,"prior_7d_avg_usd":16.19,"anomaly":0},{"usage_date":"2025-03-23","daily_usd":13.0,"prior_day_usd":19.57,"retry_usd":0.0,"prior_7d_avg_usd":16.71,"anomaly":0},{"usage_date":"2025-03-24","daily_usd":11.99,"prior_day_usd":13.0,"retry_usd":0.0,"prior_7d_avg_usd":16.94,"anomaly":0},{"usage_date":"2025-03-25","daily_usd":15.67,"prior_day_usd":11.99,"retry_usd":0.0,"prior_7d_avg_usd":16.44,"anomaly":0},{"usage_date":"2025-03-26","daily_usd":12.39,"prior_day_usd":15.67,"retry_usd":0.0,"prior_7d_avg_usd":15.97,"anomaly":0},{"usage_date":"2025-03-27","daily_usd":14.88,"prior_day_usd":12.39,"retry_usd":0.0,"prior_7d_avg_usd":15.44,"anomaly":0},{"usage_date":"2025-03-28","daily_usd":12.27,"prior_day_usd":14.88,"retry_usd":0.0,"prior_7d_avg_usd":14.61,"anomaly":0},{"usage_date":"2025-03-29","daily_usd":17.16,"prior_day_usd":12.27,"retry_usd":0.0,"prior_7d_avg_usd":14.25,"anomaly":0},{"usage_date":"2025-03-30","daily_usd":15.72,"prior_day_usd":17.16,"retry_usd":0.0,"prior_7d_avg_usd":13.91,"anomaly":0},{"usage_date":"2025-03-31","daily_usd":17.02,"prior_day_usd":15.72,"retry_usd":0.0,"prior_7d_avg_usd":14.3,"anomaly":0},{"usage_date":"2025-04-01","daily_usd":13.84,"prior_day_usd":17.02,"retry_usd":0.0,"prior_7d_avg_usd":15.02,"anomaly":0},{"usage_date":"2025-04-02","daily_usd":14.77,"prior_day_usd":13.84,"retry_usd":0.0,"prior_7d_avg_usd":14.76,"anomaly":0},{"usage_date":"2025-04-03","daily_usd":12.38,"prior_day_usd":14.77,"retry_usd":0.0,"prior_7d_avg_usd":15.1,"anomaly":0},{"usage_date":"2025-04-04","daily_usd":13.28,"prior_day_usd":12.38,"retry_usd":0.0,"prior_7d_avg_usd":14.74,"anomaly":0},{"usage_date":"2025-04-05","daily_usd":13.96,"prior_day_usd":13.28,"retry_usd":0.0,"prior_7d_avg_usd":14.88,"anomaly":0},{"usage_date":"2025-04-06","daily_usd":12.09,"prior_day_usd":13.96,"retry_usd":0.0,"prior_7d_avg_usd":14.42,"anomaly":0},{"usage_date":"2025-04-07","daily_usd":14.22,"prior_day_usd":12.09,"retry_usd":0.0,"prior_7d_avg_usd":13.91,"anomaly":0},{"usage_date":"2025-04-08","daily_usd":14.09,"prior_day_usd":14.22,"retry_usd":0.0,"prior_7d_avg_usd":13.51,"anomaly":0},{"usage_date":"2025-04-09","daily_usd":65.2,"prior_day_usd":14.09,"retry_usd":53.0,"prior_7d_avg_usd":13.54,"anomaly":1},{"usage_date":"2025-04-10","daily_usd":11.31,"prior_day_usd":65.2,"retry_usd":0.0,"prior_7d_avg_usd":20.75,"anomaly":0},{"usage_date":"2025-04-11","daily_usd":9.23,"prior_day_usd":11.31,"retry_usd":0.0,"prior_7d_avg_usd":20.59,"anomaly":0},{"usage_date":"2025-04-12","daily_usd":14.16,"prior_day_usd":9.23,"retry_usd":0.0,"prior_7d_avg_usd":20.01,"anomaly":0},{"usage_date":"2025-04-13","daily_usd":13.88,"prior_day_usd":14.16,"retry_usd":0.0,"prior_7d_avg_usd":20.04,"anomaly":0},{"usage_date":"2025-04-14","daily_usd":13.11,"prior_day_usd":13.88,"retry_usd":0.0,"prior_7d_avg_usd":20.3,"anomaly":0},{"usage_date":"2025-04-15","daily_usd":12.2,"prior_day_usd":13.11,"retry_usd":0.0,"prior_7d_avg_usd":20.14,"anomaly":0},{"usage_date":"2025-04-16","daily_usd":15.97,"prior_day_usd":12.2,"retry_usd":0.0,"prior_7d_avg_usd":19.87,"anomaly":0},{"usage_date":"2025-04-17","daily_usd":15.03,"prior_day_usd":15.97,"retry_usd":0.0,"prior_7d_avg_usd":12.84,"anomaly":0},{"usage_date":"2025-04-18","daily_usd":13.42,"prior_day_usd":15.03,"retry_usd":0.0,"prior_7d_avg_usd":13.37,"anomaly":0},{"usage_date":"2025-04-19","daily_usd":11.54,"prior_day_usd":13.42,"retry_usd":0.0,"prior_7d_avg_usd":13.97,"anomaly":0},{"usage_date":"2025-04-20","daily_usd":17.0,"prior_day_usd":11.54,"retry_usd":0.0,"prior_7d_avg_usd":13.59,"anomaly":0},{"usage_date":"2025-04-21","daily_usd":13.0,"prior_day_usd":17.0,"retry_usd":0.0,"prior_7d_avg_usd":14.04,"anomaly":0},{"usage_date":"2025-04-22","daily_usd":12.4,"prior_day_usd":13.0,"retry_usd":0.0,"prior_7d_avg_usd":14.02,"anomaly":0},{"usage_date":"2025-04-23","daily_usd":15.24,"prior_day_usd":12.4,"retry_usd":0.0,"prior_7d_avg_usd":14.05,"anomaly":0},{"usage_date":"2025-04-24","daily_usd":12.26,"prior_day_usd":15.24,"retry_usd":0.0,"prior_7d_avg_usd":13.95,"anomaly":0},{"usage_date":"2025-04-25","daily_usd":19.76,"prior_day_usd":12.26,"retry_usd":0.0,"prior_7d_avg_usd":13.55,"anomaly":0},{"usage_date":"2025-04-26","daily_usd":14.63,"prior_day_usd":19.76,"retry_usd":0.0,"prior_7d_avg_usd":14.46,"anomaly":0},{"usage_date":"2025-04-27","daily_usd":16.12,"prior_day_usd":14.63,"retry_usd":0.0,"prior_7d_avg_usd":14.9,"anomaly":0},{"usage_date":"2025-04-28","daily_usd":12.06,"prior_day_usd":16.12,"retry_usd":0.0,"prior_7d_avg_usd":14.77,"anomaly":0},{"usage_date":"2025-04-29","daily_usd":12.64,"prior_day_usd":12.06,"retry_usd":0.0,"prior_7d_avg_usd":14.64,"anomaly":0},{"usage_date":"2025-04-30","daily_usd":15.01,"prior_day_usd":12.64,"retry_usd":0.0,"prior_7d_avg_usd":14.67,"anomaly":0},{"usage_date":"2025-05-01","daily_usd":10.92,"prior_day_usd":15.01,"retry_usd":0.0,"prior_7d_avg_usd":14.64,"anomaly":0},{"usage_date":"2025-05-02","daily_usd":16.93,"prior_day_usd":10.92,"retry_usd":0.0,"prior_7d_avg_usd":14.45,"anomaly":0},{"usage_date":"2025-05-03","daily_usd":18.26,"prior_day_usd":16.93,"retry_usd":0.0,"prior_7d_avg_usd":14.04,"anomaly":0},{"usage_date":"2025-05-04","daily_usd":15.7,"prior_day_usd":18.26,"retry_usd":0.0,"prior_7d_avg_usd":14.56,"anomaly":0},{"usage_date":"2025-05-05","daily_usd":16.49,"prior_day_usd":15.7,"retry_usd":0.0,"prior_7d_avg_usd":14.5,"anomaly":0},{"usage_date":"2025-05-06","daily_usd":16.7,"prior_day_usd":16.49,"retry_usd":0.0,"prior_7d_avg_usd":15.14,"anomaly":0},{"usage_date":"2025-05-07","daily_usd":13.88,"prior_day_usd":16.7,"retry_usd":0.0,"prior_7d_avg_usd":15.72,"anomaly":0},{"usage_date":"2025-05-08","daily_usd":14.84,"prior_day_usd":13.88,"retry_usd":0.0,"prior_7d_avg_usd":15.55,"anomaly":0},{"usage_date":"2025-05-09","daily_usd":12.81,"prior_day_usd":14.84,"retry_usd":0.0,"prior_7d_avg_usd":16.11,"anomaly":0},{"usage_date":"2025-05-10","daily_usd":14.44,"prior_day_usd":12.81,"retry_usd":0.0,"prior_7d_avg_usd":15.52,"anomaly":0},{"usage_date":"2025-05-11","daily_usd":13.17,"prior_day_usd":14.44,"retry_usd":0.0,"prior_7d_avg_usd":14.98,"anomaly":0},{"usage_date":"2025-05-12","daily_usd":13.47,"prior_day_usd":13.17,"retry_usd":0.0,"prior_7d_avg_usd":14.62,"anomaly":0},{"usage_date":"2025-05-13","daily_usd":12.97,"prior_day_usd":13.47,"retry_usd":0.0,"prior_7d_avg_usd":14.19,"anomaly":0},{"usage_date":"2025-05-14","daily_usd":13.24,"prior_day_usd":12.97,"retry_usd":0.0,"prior_7d_avg_usd":13.65,"anomaly":0},{"usage_date":"2025-05-15","daily_usd":12.42,"prior_day_usd":13.24,"retry_usd":0.0,"prior_7d_avg_usd":13.56,"anomaly":0},{"usage_date":"2025-05-16","daily_usd":12.75,"prior_day_usd":12.42,"retry_usd":0.0,"prior_7d_avg_usd":13.22,"anomaly":0},{"usage_date":"2025-05-17","daily_usd":17.86,"prior_day_usd":12.75,"retry_usd":0.0,"prior_7d_avg_usd":13.21,"anomaly":0},{"usage_date":"2025-05-18","daily_usd":16.01,"prior_day_usd":17.86,"retry_usd":0.0,"prior_7d_avg_usd":13.7,"anomaly":0},{"usage_date":"2025-05-19","daily_usd":19.45,"prior_day_usd":16.01,"retry_usd":0.0,"prior_7d_avg_usd":14.1,"anomaly":0},{"usage_date":"2025-05-20","daily_usd":14.17,"prior_day_usd":19.45,"retry_usd":0.0,"prior_7d_avg_usd":14.96,"anomaly":0},{"usage_date":"2025-05-21","daily_usd":13.34,"prior_day_usd":14.17,"retry_usd":0.0,"prior_7d_avg_usd":15.13,"anomaly":0},{"usage_date":"2025-05-22","daily_usd":20.59,"prior_day_usd":13.34,"retry_usd":0.0,"prior_7d_avg_usd":15.14,"anomaly":0},{"usage_date":"2025-05-23","daily_usd":11.66,"prior_day_usd":20.59,"retry_usd":0.0,"prior_7d_avg_usd":16.31,"anomaly":0},{"usage_date":"2025-05-24","daily_usd":11.16,"prior_day_usd":11.66,"retry_usd":0.0,"prior_7d_avg_usd":16.15,"anomaly":0},{"usage_date":"2025-05-25","daily_usd":14.59,"prior_day_usd":11.16,"retry_usd":0.0,"prior_7d_avg_usd":15.2,"anomaly":0},{"usage_date":"2025-05-26","daily_usd":16.39,"prior_day_usd":14.59,"retry_usd":0.0,"prior_7d_avg_usd":14.99,"anomaly":0},{"usage_date":"2025-05-27","daily_usd":12.22,"prior_day_usd":16.39,"retry_usd":0.0,"prior_7d_avg_usd":14.55,"anomaly":0},{"usage_date":"2025-05-28","daily_usd":15.53,"prior_day_usd":12.22,"retry_usd":0.0,"prior_7d_avg_usd":14.28,"anomaly":0},{"usage_date":"2025-05-29","daily_usd":15.23,"prior_day_usd":15.53,"retry_usd":0.0,"prior_7d_avg_usd":14.59,"anomaly":0},{"usage_date":"2025-05-30","daily_usd":14.21,"prior_day_usd":15.23,"retry_usd":0.0,"prior_7d_avg_usd":13.82,"anomaly":0},{"usage_date":"2025-05-31","daily_usd":9.99,"prior_day_usd":14.21,"retry_usd":0.0,"prior_7d_avg_usd":14.19,"anomaly":0},{"usage_date":"2025-06-01","daily_usd":13.97,"prior_day_usd":9.99,"retry_usd":0.0,"prior_7d_avg_usd":14.02,"anomaly":0},{"usage_date":"2025-06-02","daily_usd":16.38,"prior_day_usd":13.97,"retry_usd":0.0,"prior_7d_avg_usd":13.93,"anomaly":0},{"usage_date":"2025-06-03","daily_usd":17.43,"prior_day_usd":16.38,"retry_usd":0.0,"prior_7d_avg_usd":13.93,"anomaly":0},{"usage_date":"2025-06-04","daily_usd":15.23,"prior_day_usd":17.43,"retry_usd":0.0,"prior_7d_avg_usd":14.68,"anomaly":0},{"usage_date":"2025-06-05","daily_usd":14.87,"prior_day_usd":15.23,"retry_usd":0.0,"prior_7d_avg_usd":14.63,"anomaly":0},{"usage_date":"2025-06-06","daily_usd":15.04,"prior_day_usd":14.87,"retry_usd":0.0,"prior_7d_avg_usd":14.58,"anomaly":0},{"usage_date":"2025-06-07","daily_usd":15.63,"prior_day_usd":15.04,"retry_usd":0.0,"prior_7d_avg_usd":14.7,"anomaly":0},{"usage_date":"2025-06-08","daily_usd":11.52,"prior_day_usd":15.63,"retry_usd":0.0,"prior_7d_avg_usd":15.51,"anomaly":0},{"usage_date":"2025-06-09","daily_usd":16.75,"prior_day_usd":11.52,"retry_usd":0.0,"prior_7d_avg_usd":15.16,"anomaly":0},{"usage_date":"2025-06-10","daily_usd":12.55,"prior_day_usd":16.75,"retry_usd":0.0,"prior_7d_avg_usd":15.21,"anomaly":0},{"usage_date":"2025-06-11","daily_usd":15.43,"prior_day_usd":12.55,"retry_usd":0.0,"prior_7d_avg_usd":14.51,"anomaly":0},{"usage_date":"2025-06-12","daily_usd":16.34,"prior_day_usd":15.43,"retry_usd":0.0,"prior_7d_avg_usd":14.54,"anomaly":0},{"usage_date":"2025-06-13","daily_usd":18.3,"prior_day_usd":16.34,"retry_usd":0.0,"prior_7d_avg_usd":14.75,"anomaly":0},{"usage_date":"2025-06-14","daily_usd":11.93,"prior_day_usd":18.3,"retry_usd":0.0,"prior_7d_avg_usd":15.22,"anomaly":0},{"usage_date":"2025-06-15","daily_usd":14.56,"prior_day_usd":11.93,"retry_usd":0.0,"prior_7d_avg_usd":14.69,"anomaly":0},{"usage_date":"2025-06-16","daily_usd":16.08,"prior_day_usd":14.56,"retry_usd":0.0,"prior_7d_avg_usd":15.12,"anomaly":0},{"usage_date":"2025-06-17","daily_usd":71.25,"prior_day_usd":16.08,"retry_usd":55.34,"prior_7d_avg_usd":15.03,"anomaly":1},{"usage_date":"2025-06-18","daily_usd":14.77,"prior_day_usd":71.25,"retry_usd":0.0,"prior_7d_avg_usd":23.41,"anomaly":0},{"usage_date":"2025-06-19","daily_usd":12.48,"prior_day_usd":14.77,"retry_usd":0.0,"prior_7d_avg_usd":23.32,"anomaly":0},{"usage_date":"2025-06-20","daily_usd":14.77,"prior_day_usd":12.48,"retry_usd":0.0,"prior_7d_avg_usd":22.77,"anomaly":0},{"usage_date":"2025-06-21","daily_usd":7.79,"prior_day_usd":14.77,"retry_usd":0.0,"prior_7d_avg_usd":22.26,"anomaly":0},{"usage_date":"2025-06-22","daily_usd":12.83,"prior_day_usd":7.79,"retry_usd":0.0,"prior_7d_avg_usd":21.67,"anomaly":0},{"usage_date":"2025-06-23","daily_usd":10.59,"prior_day_usd":12.83,"retry_usd":0.0,"prior_7d_avg_usd":21.42,"anomaly":0},{"usage_date":"2025-06-24","daily_usd":15.66,"prior_day_usd":10.59,"retry_usd":0.0,"prior_7d_avg_usd":20.64,"anomaly":0},{"usage_date":"2025-06-25","daily_usd":14.09,"prior_day_usd":15.66,"retry_usd":0.0,"prior_7d_avg_usd":12.7,"anomaly":0},{"usage_date":"2025-06-26","daily_usd":14.78,"prior_day_usd":14.09,"retry_usd":0.0,"prior_7d_avg_usd":12.6,"anomaly":0},{"usage_date":"2025-06-27","daily_usd":15.49,"prior_day_usd":14.78,"retry_usd":0.0,"prior_7d_avg_usd":12.93,"anomaly":0},{"usage_date":"2025-06-28","daily_usd":14.26,"prior_day_usd":15.49,"retry_usd":0.0,"prior_7d_avg_usd":13.03,"anomaly":0},{"usage_date":"2025-06-29","daily_usd":14.34,"prior_day_usd":14.26,"retry_usd":0.0,"prior_7d_avg_usd":13.96,"anomaly":0},{"usage_date":"2025-06-30","daily_usd":11.72,"prior_day_usd":14.34,"retry_usd":0.0,"prior_7d_avg_usd":14.17,"anomaly":0}],"customers":[{"principal_id":"org_01","segment":"Startup","monthly_subscription_usd":29},{"principal_id":"org_02","segment":"Startup","monthly_subscription_usd":35},{"principal_id":"org_03","segment":"Startup","monthly_subscription_usd":39},{"principal_id":"org_04","segment":"Startup","monthly_subscription_usd":45},{"principal_id":"org_05","segment":"Growth","monthly_subscription_usd":199},{"principal_id":"org_06","segment":"Growth","monthly_subscription_usd":199},{"principal_id":"org_07","segment":"Growth","monthly_subscription_usd":199},{"principal_id":"org_08","segment":"Growth","monthly_subscription_usd":199},{"principal_id":"org_09","segment":"Growth","monthly_subscription_usd":199},{"principal_id":"org_10","segment":"Growth","monthly_subscription_usd":199},{"principal_id":"org_11","segment":"Growth","monthly_subscription_usd":199},{"principal_id":"org_12","segment":"Growth","monthly_subscription_usd":199},{"principal_id":"org_13","segment":"Growth","monthly_subscription_usd":199},{"principal_id":"org_14","segment":"Growth","monthly_subscription_usd":199},{"principal_id":"org_15","segment":"Enterprise","monthly_subscription_usd":499},{"principal_id":"org_16","segment":"Enterprise","monthly_subscription_usd":499},{"principal_id":"org_17","segment":"Enterprise","monthly_subscription_usd":499},{"principal_id":"org_18","segment":"Enterprise","monthly_subscription_usd":499},{"principal_id":"org_19","segment":"Enterprise","monthly_subscription_usd":499},{"principal_id":"org_20","segment":"Enterprise","monthly_subscription_usd":499}],"accounts":[{"month":"2025-01","id":"org_01","spend":60.034067,"retry":0.0},{"month":"2025-01","id":"org_02","spend":76.229296,"retry":0.0},{"month":"2025-01","id":"org_03","spend":52.76447,"retry":0.0},{"month":"2025-01","id":"org_04","spend":68.519481,"retry":0.0},{"month":"2025-01","id":"org_05","spend":17.269529,"retry":0.0},{"month":"2025-01","id":"org_06","spend":18.994469,"retry":0.0},{"month":"2025-01","id":"org_07","spend":15.008965,"retry":0.0},{"month":"2025-01","id":"org_08","spend":19.234708,"retry":0.0},{"month":"2025-01","id":"org_09","spend":16.889848,"retry":0.0},{"month":"2025-01","id":"org_10","spend":15.502626,"retry":0.0},{"month":"2025-01","id":"org_11","spend":15.749367,"retry":0.0},{"month":"2025-01","id":"org_12","spend":14.641451,"retry":0.0},{"month":"2025-01","id":"org_13","spend":13.7467,"retry":0.0},{"month":"2025-01","id":"org_14","spend":15.151197,"retry":0.0},{"month":"2025-01","id":"org_15","spend":12.542515,"retry":0.0},{"month":"2025-01","id":"org_16","spend":16.209933,"retry":0.0},{"month":"2025-01","id":"org_17","spend":14.095755,"retry":0.0},{"month":"2025-01","id":"org_18","spend":15.841452,"retry":0.0},{"month":"2025-01","id":"org_19","spend":13.240975,"retry":0.0},{"month":"2025-01","id":"org_20","spend":18.500608,"retry":0.0},{"month":"2025-02","id":"org_01","spend":62.404756,"retry":5.458914},{"month":"2025-02","id":"org_02","spend":52.599849,"retry":7.18124},{"month":"2025-02","id":"org_03","spend":55.251594,"retry":3.546671},{"month":"2025-02","id":"org_04","spend":66.405285,"retry":7.634645},{"month":"2025-02","id":"org_05","spend":14.893198,"retry":0.821322},{"month":"2025-02","id":"org_06","spend":14.107858,"retry":1.009377},{"month":"2025-02","id":"org_07","spend":16.641851,"retry":2.398243},{"month":"2025-02","id":"org_08","spend":15.407693,"retry":2.534279},{"month":"2025-02","id":"org_09","spend":14.519581,"retry":1.580936},{"month":"2025-02","id":"org_10","spend":15.785598,"retry":4.392579},{"month":"2025-02","id":"org_11","spend":13.633301,"retry":3.501582},{"month":"2025-02","id":"org_12","spend":14.864247,"retry":1.800517},{"month":"2025-02","id":"org_13","spend":17.595494,"retry":1.346608},{"month":"2025-02","id":"org_14","spend":14.262345,"retry":2.779219},{"month":"2025-02","id":"org_15","spend":13.371995,"retry":1.751746},{"month":"2025-02","id":"org_16","spend":14.658817,"retry":1.932155},{"month":"2025-02","id":"org_17","spend":15.578749,"retry":1.819969},{"month":"2025-02","id":"org_18","spend":14.627307,"retry":3.827683},{"month":"2025-02","id":"org_19","spend":17.071099,"retry":1.208127},{"month":"2025-02","id":"org_20","spend":17.034158,"retry":2.218542},{"month":"2025-03","id":"org_01","spend":63.623492,"retry":0.0},{"month":"2025-03","id":"org_02","spend":56.355272,"retry":0.0},{"month":"2025-03","id":"org_03","spend":49.733033,"retry":0.0},{"month":"2025-03","id":"org_04","spend":58.184802,"retry":0.0},{"month":"2025-03","id":"org_05","spend":16.093892,"retry":0.0},{"month":"2025-03","id":"org_06","spend":13.388008,"retry":0.0},{"month":"2025-03","id":"org_07","spend":15.289701,"retry":0.0},{"month":"2025-03","id":"org_08","spend":16.151218,"retry":0.0},{"month":"2025-03","id":"org_09","spend":14.649708,"retry":0.0},{"month":"2025-03","id":"org_10","spend":12.991655,"retry":0.0},{"month":"2025-03","id":"org_11","spend":13.717054,"retry":0.0},{"month":"2025-03","id":"org_12","spend":15.788766,"retry":0.0},{"month":"2025-03","id":"org_13","spend":13.993712,"retry":0.0},{"month":"2025-03","id":"org_14","spend":15.391885,"retry":0.0},{"month":"2025-03","id":"org_15","spend":11.621998,"retry":0.0},{"month":"2025-03","id":"org_16","spend":14.602774,"retry":0.0},{"month":"2025-03","id":"org_17","spend":14.716997,"retry":0.0},{"month":"2025-03","id":"org_18","spend":17.449358,"retry":0.0},{"month":"2025-03","id":"org_19","spend":17.360275,"retry":0.0},{"month":"2025-03","id":"org_20","spend":14.931089,"retry":0.0},{"month":"2025-04","id":"org_01","spend":56.089393,"retry":6.569023},{"month":"2025-04","id":"org_02","spend":40.732287,"retry":1.970437},{"month":"2025-04","id":"org_03","spend":49.362366,"retry":8.081793},{"month":"2025-04","id":"org_04","spend":58.0415,"retry":6.735802},{"month":"2025-04","id":"org_05","spend":13.177676,"retry":1.158565},{"month":"2025-04","id":"org_06","spend":14.171031,"retry":1.971228},{"month":"2025-04","id":"org_07","spend":14.628619,"retry":1.243079},{"month":"2025-04","id":"org_08","spend":17.355463,"retry":1.879394},{"month":"2025-04","id":"org_09","spend":15.018604,"retry":1.420398},{"month":"2025-04","id":"org_10","spend":15.023237,"retry":1.66044},{"month":"2025-04","id":"org_11","spend":13.656712,"retry":1.89428},{"month":"2025-04","id":"org_12","spend":13.312115,"retry":1.216833},{"month":"2025-04","id":"org_13","spend":12.694439,"retry":2.00517},{"month":"2025-04","id":"org_14","spend":11.423384,"retry":2.627582},{"month":"2025-04","id":"org_15","spend":13.375842,"retry":1.140354},{"month":"2025-04","id":"org_16","spend":11.575677,"retry":1.09322},{"month":"2025-04","id":"org_17","spend":13.306665,"retry":2.045568},{"month":"2025-04","id":"org_18","spend":12.18662,"retry":1.279784},{"month":"2025-04","id":"org_19","spend":11.720923,"retry":1.380021},{"month":"2025-04","id":"org_20","spend":14.639247,"retry":1.920426},{"month":"2025-05","id":"org_01","spend":48.238712,"retry":0.0},{"month":"2025-05","id":"org_02","spend":55.525122,"retry":0.0},{"month":"2025-05","id":"org_03","spend":47.238512,"retry":0.0},{"month":"2025-05","id":"org_04","spend":52.110804,"retry":0.0},{"month":"2025-05","id":"org_05","spend":13.661382,"retry":0.0},{"month":"2025-05","id":"org_06","spend":14.15251,"retry":0.0},{"month":"2025-05","id":"org_07","spend":12.675602,"retry":0.0},{"month":"2025-05","id":"org_08","spend":10.962781,"retry":0.0},{"month":"2025-05","id":"org_09","spend":15.077825,"retry":0.0},{"month":"2025-05","id":"org_10","spend":11.75124,"retry":0.0},{"month":"2025-05","id":"org_11","spend":13.392773,"retry":0.0},{"month":"2025-05","id":"org_12","spend":11.898613,"retry":0.0},{"month":"2025-05","id":"org_13","spend":11.133978,"retry":0.0},{"month":"2025-05","id":"org_14","spend":10.29089,"retry":0.0},{"month":"2025-05","id":"org_15","spend":14.479234,"retry":0.0},{"month":"2025-05","id":"org_16","spend":11.847879,"retry":0.0},{"month":"2025-05","id":"org_17","spend":12.569668,"retry":0.0},{"month":"2025-05","id":"org_18","spend":11.896178,"retry":0.0},{"month":"2025-05","id":"org_19","spend":16.268646,"retry":0.0},{"month":"2025-05","id":"org_20","spend":15.797405,"retry":0.0},{"month":"2025-06","id":"org_01","spend":37.282648,"retry":4.381273},{"month":"2025-06","id":"org_02","spend":53.222459,"retry":6.647731},{"month":"2025-06","id":"org_03","spend":68.094379,"retry":9.431544},{"month":"2025-06","id":"org_04","spend":56.025144,"retry":2.127694},{"month":"2025-06","id":"org_05","spend":16.381378,"retry":1.291473},{"month":"2025-06","id":"org_06","spend":13.723816,"retry":1.778663},{"month":"2025-06","id":"org_07","spend":15.92293,"retry":2.279806},{"month":"2025-06","id":"org_08","spend":14.052975,"retry":1.770021},{"month":"2025-06","id":"org_09","spend":13.52211,"retry":1.812298},{"month":"2025-06","id":"org_10","spend":13.085141,"retry":1.927984},{"month":"2025-06","id":"org_11","spend":14.161885,"retry":1.725178},{"month":"2025-06","id":"org_12","spend":14.043624,"retry":1.566033},{"month":"2025-06","id":"org_13","spend":11.972062,"retry":0.877216},{"month":"2025-06","id":"org_14","spend":12.788072,"retry":0.850582},{"month":"2025-06","id":"org_15","spend":14.287981,"retry":1.724002},{"month":"2025-06","id":"org_16","spend":13.34753,"retry":1.971112},{"month":"2025-06","id":"org_17","spend":14.666113,"retry":1.867347},{"month":"2025-06","id":"org_18","spend":13.340874,"retry":1.74966},{"month":"2025-06","id":"org_19","spend":15.321006,"retry":1.758931},{"month":"2025-06","id":"org_20","spend":13.62442,"retry":1.699501}],"mix":[{"month":"2025-01","feature":"classify","model":"frontier","spend":33.59515,"retry":0.0,"inputs":2643210,"hits":1389411},{"month":"2025-01","feature":"classify","model":"mid","spend":9.763749,"retry":0.0,"inputs":1959072,"hits":1020345},{"month":"2025-01","feature":"classify","model":"small","spend":1.023576,"retry":0.0,"inputs":1788494,"hits":1001305},{"month":"2025-01","feature":"draft","model":"frontier","spend":29.534365,"retry":0.0,"inputs":2452357,"hits":1442679},{"month":"2025-01","feature":"draft","model":"mid","spend":11.178073,"retry":0.0,"inputs":2125376,"hits":1103749},{"month":"2025-01","feature":"draft","model":"small","spend":0.971194,"retry":0.0,"inputs":1641745,"hits":846921},{"month":"2025-01","feature":"research","model":"frontier","spend":425.366556,"retry":0.0,"inputs":40788120,"hits":4382676},{"month":"2025-01","feature":"search","model":"embedding","spend":0.587023,"retry":0.0,"inputs":5870408,"hits":0},{"month":"2025-01","feature":"summarize","model":"frontier","spend":27.467264,"retry":0.0,"inputs":2409672,"hits":1483222},{"month":"2025-01","feature":"summarize","model":"mid","spend":10.605218,"retry":0.0,"inputs":2111453,"hits":1203770},{"month":"2025-01","feature":"summarize","model":"small","spend":0.757796,"retry":0.0,"inputs":1352420,"hits":769283},{"month":"2025-02","feature":"classify","model":"frontier","spend":29.567597,"retry":3.876649,"inputs":2570064,"hits":1496583},{"month":"2025-02","feature":"classify","model":"mid","spend":11.265141,"retry":1.698035,"inputs":2274210,"hits":1214236},{"month":"2025-02","feature":"classify","model":"small","spend":0.89019,"retry":0.144775,"inputs":1610941,"hits":944374},{"month":"2025-02","feature":"draft","model":"frontier","spend":30.019178,"retry":3.808245,"inputs":2500391,"hits":1327838},{"month":"2025-02","feature":"draft","model":"mid","spend":13.044435,"retry":1.452979,"inputs":2531803,"hits":1450283},{"month":"2025-02","feature":"draft","model":"small","spend":1.093479,"retry":0.09917,"inputs":1786409,"hits":928931},{"month":"2025-02","feature":"research","model":"frontier","spend":399.086211,"retry":47.034696,"inputs":38873694,"hits":4489026},{"month":"2025-02","feature":"search","model":"embedding","spend":0.570904,"retry":0.0,"inputs":5709096,"hits":0},{"month":"2025-02","feature":"summarize","model":"frontier","spend":32.406276,"retry":3.241901,"inputs":2567160,"hits":1386742},{"month":"2025-02","feature":"summarize","model":"mid","spend":11.018783,"retry":1.201494,"inputs":2166254,"hits":1098763},{"month":"2025-02","feature":"summarize","model":"small","spend":0.887282,"retry":0.071159,"inputs":1516957,"hits":875371},{"month":"2025-03","feature":"classify","model":"frontier","spend":31.635406,"retry":0.0,"inputs":2576021,"hits":1400812},{"month":"2025-03","feature":"classify","model":"mid","spend":11.92102,"retry":0.0,"inputs":2316436,"hits":1249887},{"month":"2025-03","feature":"classify","model":"small","spend":0.958742,"retry":0.0,"inputs":1798429,"hits":1096085},{"month":"2025-03","feature":"draft","model":"frontier","spend":29.682923,"retry":0.0,"inputs":2521202,"hits":1498054},{"month":"2025-03","feature":"draft","model":"mid","spend":10.968077,"retry":0.0,"inputs":2207383,"hits":1193932},{"month":"2025-03","feature":"draft","model":"small","spend":0.995355,"retry":0.0,"inputs":1746252,"hits":1017973},{"month":"2025-03","feature":"research","model":"frontier","spend":379.990569,"retry":0.0,"inputs":36753144,"hits":4165044},{"month":"2025-03","feature":"search","model":"embedding","spend":0.59878,"retry":0.0,"inputs":5987738,"hits":0},{"month":"2025-03","feature":"summarize","model":"frontier","spend":32.952011,"retry":0.0,"inputs":2708162,"hits":1426306},{"month":"2025-03","feature":"summarize","model":"mid","spend":12.416084,"retry":0.0,"inputs":2425935,"hits":1227551},{"month":"2025-03","feature":"summarize","model":"small","spend":0.959854,"retry":0.0,"inputs":1639872,"hits":934157},{"month":"2025-04","feature":"classify","model":"frontier","spend":28.315201,"retry":2.89918,"inputs":2870556,"hits":1615344},{"month":"2025-04","feature":"classify","model":"mid","spend":12.394219,"retry":1.398581,"inputs":2506905,"hits":1380134},{"month":"2025-04","feature":"classify","model":"small","spend":0.989891,"retry":0.104798,"inputs":1680342,"hits":875602},{"month":"2025-04","feature":"draft","model":"frontier","spend":27.060161,"retry":3.118956,"inputs":2707562,"hits":1504266},{"month":"2025-04","feature":"draft","model":"mid","spend":11.922115,"retry":1.44878,"inputs":2362160,"hits":1289148},{"month":"2025-04","feature":"draft","model":"small","spend":1.000312,"retry":0.116008,"inputs":1769505,"hits":1045611},{"month":"2025-04","feature":"research","model":"frontier","spend":341.113446,"retry":38.805309,"inputs":42295464,"hits":6038076},{"month":"2025-04","feature":"search","model":"embedding","spend":0.614929,"retry":0.0,"inputs":6149166,"hits":0},{"month":"2025-04","feature":"summarize","model":"frontier","spend":27.242681,"retry":3.702853,"inputs":2837151,"hits":1592098},{"month":"2025-04","feature":"summarize","model":"mid","spend":12.160977,"retry":1.313244,"inputs":2478675,"hits":1275293},{"month":"2025-04","feature":"summarize","model":"small","spend":0.972858,"retry":0.095261,"inputs":1765434,"hits":1014065},{"month":"2025-05","feature":"classify","model":"frontier","spend":25.922622,"retry":0.0,"inputs":2751643,"hits":1586195},{"month":"2025-05","feature":"classify","model":"mid","spend":12.205683,"retry":0.0,"inputs":2504887,"hits":1414963},{"month":"2025-05","feature":"classify","model":"small","spend":0.967466,"retry":0.0,"inputs":1652384,"hits":923609},{"month":"2025-05","feature":"draft","model":"frontier","spend":25.142465,"retry":0.0,"inputs":2636685,"hits":1459121},{"month":"2025-05","feature":"draft","model":"mid","spend":10.927374,"retry":0.0,"inputs":2216637,"hits":1216651},{"month":"2025-05","feature":"draft","model":"small","spend":0.973758,"retry":0.0,"inputs":1730662,"hits":1012295},{"month":"2025-05","feature":"research","model":"frontier","spend":335.775182,"retry":0.0,"inputs":40068618,"hits":3977388},{"month":"2025-05","feature":"search","model":"embedding","spend":0.624929,"retry":0.0,"inputs":6249277,"hits":0},{"month":"2025-05","feature":"summarize","model":"frontier","spend":26.036364,"retry":0.0,"inputs":2514903,"hits":1244569},{"month":"2025-05","feature":"summarize","model":"mid","spend":11.965315,"retry":0.0,"inputs":2330275,"hits":1155910},{"month":"2025-05","feature":"summarize","model":"small","spend":0.816208,"retry":0.0,"inputs":1435503,"hits":789365},{"month":"2025-06","feature":"classify","model":"frontier","spend":28.888819,"retry":3.318665,"inputs":2884113,"hits":1467412},{"month":"2025-06","feature":"classify","model":"mid","spend":13.683385,"retry":1.688103,"inputs":2805189,"hits":1523271},{"month":"2025-06","feature":"classify","model":"small","spend":1.083763,"retry":0.146749,"inputs":1766026,"hits":861834},{"month":"2025-06","feature":"draft","model":"frontier","spend":28.927168,"retry":4.179855,"inputs":2926623,"hits":1547244},{"month":"2025-06","feature":"draft","model":"mid","spend":11.595928,"retry":1.382341,"inputs":2388128,"hits":1411742},{"month":"2025-06","feature":"draft","model":"small","spend":1.006051,"retry":0.18588,"inputs":1687352,"hits":948434},{"month":"2025-06","feature":"research","model":"frontier","spend":358.137155,"retry":39.937491,"inputs":44052450,"hits":6048720},{"month":"2025-06","feature":"search","model":"embedding","spend":0.584767,"retry":0.0,"inputs":5847674,"hits":0},{"month":"2025-06","feature":"summarize","model":"frontier","spend":28.770138,"retry":3.134975,"inputs":2986672,"hits":1772114},{"month":"2025-06","feature":"summarize","model":"mid","spend":13.127553,"retry":1.244489,"inputs":2599709,"hits":1286922},{"month":"2025-06","feature":"summarize","model":"small","spend":1.046315,"retry":0.118578,"inputs":1661386,"hits":759322}],"aliases":[{"month":"2025-01","id":"cred_01_01","spend":2.125888,"lines":40},{"month":"2025-01","id":"cred_02_01","spend":3.995875,"lines":39},{"month":"2025-01","id":"cred_03_01","spend":6.039125,"lines":52},{"month":"2025-01","id":"cred_04_01","spend":2.900501,"lines":38},{"month":"2025-01","id":"cred_05_01","spend":1.443427,"lines":39},{"month":"2025-01","id":"cred_06_01","spend":2.091017,"lines":46},{"month":"2025-01","id":"cred_07_01","spend":0.985567,"lines":18},{"month":"2025-01","id":"cred_08_01","spend":1.38559,"lines":47},{"month":"2025-01","id":"cred_09_01","spend":1.801027,"lines":48},{"month":"2025-01","id":"cred_10_01","spend":1.272019,"lines":35},{"month":"2025-01","id":"cred_11_01","spend":1.039022,"lines":40},{"month":"2025-01","id":"cred_12_01","spend":0.867275,"lines":33},{"month":"2025-01","id":"cred_13_01","spend":1.904887,"lines":47},{"month":"2025-01","id":"cred_14_01","spend":1.409792,"lines":41},{"month":"2025-01","id":"cred_15_01","spend":2.780182,"lines":54},{"month":"2025-01","id":"cred_16_01","spend":2.035434,"lines":51},{"month":"2025-01","id":"cred_17_01","spend":1.639793,"lines":38},{"month":"2025-01","id":"cred_18_01","spend":1.770343,"lines":39},{"month":"2025-01","id":"cred_19_01","spend":1.155044,"lines":34},{"month":"2025-01","id":"cred_20_01","spend":2.040744,"lines":54},{"month":"2025-02","id":"cred_01_01","spend":7.104255,"lines":40},{"month":"2025-02","id":"cred_02_01","spend":5.662695,"lines":52},{"month":"2025-02","id":"cred_03_01","spend":7.637256,"lines":58},{"month":"2025-02","id":"cred_04_01","spend":4.349974,"lines":42},{"month":"2025-02","id":"cred_05_01","spend":1.827632,"lines":48},{"month":"2025-02","id":"cred_06_01","spend":1.771114,"lines":31},{"month":"2025-02","id":"cred_07_01","spend":1.673369,"lines":47},{"month":"2025-02","id":"cred_08_01","spend":2.509823,"lines":53},{"month":"2025-02","id":"cred_09_01","spend":0.844867,"lines":34},{"month":"2025-02","id":"cred_10_01","spend":2.283448,"lines":49},{"month":"2025-02","id":"cred_11_01","spend":1.25522,"lines":40},{"month":"2025-02","id":"cred_12_01","spend":1.796797,"lines":49},{"month":"2025-02","id":"cred_13_01","spend":2.157065,"lines":37},{"month":"2025-02","id":"cred_14_01","spend":0.383105,"lines":24},{"month":"2025-02","id":"cred_15_01","spend":1.767706,"lines":50},{"month":"2025-02","id":"cred_16_01","spend":1.512096,"lines":45},{"month":"2025-02","id":"cred_17_01","spend":1.162295,"lines":39},{"month":"2025-02","id":"cred_18_01","spend":1.667285,"lines":51},{"month":"2025-02","id":"cred_19_01","spend":0.36154,"lines":32},{"month":"2025-02","id":"cred_20_01","spend":1.407159,"lines":43},{"month":"2025-03","id":"cred_01_01","spend":6.361878,"lines":41},{"month":"2025-03","id":"cred_02_01","spend":6.158654,"lines":53},{"month":"2025-03","id":"cred_03_01","spend":8.227614,"lines":44},{"month":"2025-03","id":"cred_04_01","spend":4.735275,"lines":44},{"month":"2025-03","id":"cred_05_01","spend":1.29565,"lines":30},{"month":"2025-03","id":"cred_06_01","spend":1.522584,"lines":40},{"month":"2025-03","id":"cred_07_01","spend":0.861698,"lines":42},{"month":"2025-03","id":"cred_08_01","spend":1.417742,"lines":50},{"month":"2025-03","id":"cred_09_01","spend":1.34101,"lines":41},{"month":"2025-03","id":"cred_10_01","spend":1.480543,"lines":61},{"month":"2025-03","id":"cred_11_01","spend":1.599976,"lines":51},{"month":"2025-03","id":"cred_12_01","spend":0.627879,"lines":33},{"month":"2025-03","id":"cred_13_01","spend":1.589146,"lines":43},{"month":"2025-03","id":"cred_14_01","spend":1.071563,"lines":26},{"month":"2025-03","id":"cred_15_01","spend":0.69651,"lines":36},{"month":"2025-03","id":"cred_16_01","spend":1.16487,"lines":40},{"month":"2025-03","id":"cred_17_01","spend":1.633617,"lines":63},{"month":"2025-03","id":"cred_18_01","spend":0.95054,"lines":48},{"month":"2025-03","id":"cred_19_01","spend":2.152826,"lines":46},{"month":"2025-03","id":"cred_20_01","spend":2.154557,"lines":56},{"month":"2025-04","id":"cred_01_02","spend":4.41354,"lines":39},{"month":"2025-04","id":"cred_02_02","spend":5.65865,"lines":46},{"month":"2025-04","id":"cred_03_02","spend":4.459223,"lines":44},{"month":"2025-04","id":"cred_04_02","spend":6.436225,"lines":47},{"month":"2025-04","id":"cred_05_02","spend":1.069151,"lines":47},{"month":"2025-04","id":"cred_06_02","spend":1.882436,"lines":38},{"month":"2025-04","id":"cred_07_02","spend":1.307892,"lines":41},{"month":"2025-04","id":"cred_08_02","spend":1.572348,"lines":41},{"month":"2025-04","id":"cred_09_02","spend":1.505898,"lines":38},{"month":"2025-04","id":"cred_10_02","spend":1.542569,"lines":70},{"month":"2025-04","id":"cred_11_02","spend":1.480471,"lines":48},{"month":"2025-04","id":"cred_12_02","spend":1.993257,"lines":55},{"month":"2025-04","id":"cred_13_02","spend":0.853675,"lines":40},{"month":"2025-04","id":"cred_14_02","spend":2.045427,"lines":64},{"month":"2025-04","id":"cred_15_02","spend":1.374685,"lines":42},{"month":"2025-04","id":"cred_16_02","spend":0.956061,"lines":49},{"month":"2025-04","id":"cred_17_02","spend":1.303049,"lines":60},{"month":"2025-04","id":"cred_18_02","spend":0.622666,"lines":32},{"month":"2025-04","id":"cred_19_02","spend":1.014086,"lines":45},{"month":"2025-04","id":"cred_20_02","spend":0.803681,"lines":55},{"month":"2025-05","id":"cred_01_02","spend":7.319055,"lines":41},{"month":"2025-05","id":"cred_02_02","spend":2.175586,"lines":35},{"month":"2025-05","id":"cred_03_02","spend":6.515794,"lines":37},{"month":"2025-05","id":"cred_04_02","spend":3.847526,"lines":39},{"month":"2025-05","id":"cred_05_02","spend":1.821237,"lines":53},{"month":"2025-05","id":"cred_06_02","spend":0.974617,"lines":35},{"month":"2025-05","id":"cred_07_02","spend":1.417738,"lines":38},{"month":"2025-05","id":"cred_08_02","spend":1.942474,"lines":63},{"month":"2025-05","id":"cred_09_02","spend":0.720394,"lines":49},{"month":"2025-05","id":"cred_10_02","spend":1.559239,"lines":38},{"month":"2025-05","id":"cred_11_02","spend":0.81013,"lines":28},{"month":"2025-05","id":"cred_12_02","spend":1.751932,"lines":48},{"month":"2025-05","id":"cred_13_02","spend":1.907889,"lines":38},{"month":"2025-05","id":"cred_14_02","spend":1.171133,"lines":44},{"month":"2025-05","id":"cred_15_02","spend":1.720087,"lines":41},{"month":"2025-05","id":"cred_16_02","spend":0.936517,"lines":39},{"month":"2025-05","id":"cred_17_02","spend":0.719894,"lines":31},{"month":"2025-05","id":"cred_18_02","spend":1.604302,"lines":46},{"month":"2025-05","id":"cred_19_02","spend":0.494203,"lines":28},{"month":"2025-05","id":"cred_20_02","spend":0.977865,"lines":42},{"month":"2025-06","id":"cred_01_02","spend":9.531851,"lines":62},{"month":"2025-06","id":"cred_02_02","spend":5.123228,"lines":53},{"month":"2025-06","id":"cred_03_02","spend":4.694441,"lines":43},{"month":"2025-06","id":"cred_04_02","spend":6.366181,"lines":51},{"month":"2025-06","id":"cred_05_02","spend":1.67911,"lines":63},{"month":"2025-06","id":"cred_06_02","spend":0.71264,"lines":37},{"month":"2025-06","id":"cred_07_02","spend":1.19577,"lines":55},{"month":"2025-06","id":"cred_08_02","spend":0.855416,"lines":39},{"month":"2025-06","id":"cred_09_02","spend":0.241274,"lines":25},{"month":"2025-06","id":"cred_10_02","spend":1.096377,"lines":58},{"month":"2025-06","id":"cred_11_02","spend":1.348325,"lines":44},{"month":"2025-06","id":"cred_12_02","spend":1.733558,"lines":76},{"month":"2025-06","id":"cred_13_02","spend":1.70419,"lines":59},{"month":"2025-06","id":"cred_14_02","spend":1.261573,"lines":38},{"month":"2025-06","id":"cred_15_02","spend":1.529046,"lines":49},{"month":"2025-06","id":"cred_16_02","spend":2.083986,"lines":48},{"month":"2025-06","id":"cred_17_02","spend":0.966395,"lines":39},{"month":"2025-06","id":"cred_18_02","spend":1.85062,"lines":36},{"month":"2025-06","id":"cred_19_02","spend":1.772718,"lines":64},{"month":"2025-06","id":"cred_20_02","spend":2.237796,"lines":70}]};
+"use strict";
+const $ = (s) => document.querySelector(s),
+  sum = (rows, k) => rows.reduce((n, r) => n + r[k], 0);
+const usd = (n) =>
+  n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+const num = (n) => n.toLocaleString("en-US"),
+  pct = (n) => (100 * n).toFixed(2) + "%";
+const date = (d, day = false) =>
+  new Date(
+    d.slice(0, 7) + (day ? d.slice(7) : "-01") + "T12:00:00",
+  ).toLocaleDateString(
+    "en-US",
+    day ? { month: "short", day: "numeric" } : { month: "short" },
+  );
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const colors = ["#315fea", "#13b7a4", "#9064e9", "#f7ac42", "#91b9ed"];
+const icons = {
+  overview: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+  customers:
+    "M15 21v-2a5 5 0 00-5-5H7a5 5 0 00-5 5v2 M8.5 3a4 4 0 100 8 4 4 0 100-8 M16 4a4 4 0 010 7 M18 15q4 1 4 6",
+  alerts: "M2 12h5l3-9 4 18 3-9h5",
+  savings: "M3 17l7-7 4 4 7-9 M14 5h7v7",
+  quality: "M12 2l9 4v6q0 6-9 10-9-4-9-10V6z M8 12l3 3 5-6",
+  calendar: "M3 5h18v16H3z M7 3v4m10-4v4M3 10h18",
+  download: "M12 3v12m-5-5 5 5 5-5 M4 15v5h16v-5",
+  money: "M12 2v20M17 6q-2-2-6-2c-7 0-7 8 0 8h2c7 0 7 8 0 8q-5 0-7-2",
+  margin:
+    "M4 20L20 4 M7 4a3 3 0 100 6 3 3 0 100-6 M17 14a3 3 0 100 6 3 3 0 100-6",
+  shadow: "M12 3L2 21h20zM12 9v5m0 3v.2",
+};
+function icon(name) {
+  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+}
+const pages = {
+  overview: "Overview",
+  customers: "Customer margins",
+  alerts: "Spend alerts",
+  savings: "Savings lab",
+  quality: "Data quality",
+};
+let page = "overview",
+  mode = "Daily",
+  dimension = "feature",
+  hit = 50,
+  route = 100,
+  segment = "All",
+  order = "Margin ↑",
+  search = "",
+  rows = [],
+  ctx;
+$("nav").innerHTML = Object.entries(pages)
+  .map(([id, title]) => `<button data-go="${id}">${icon(id)}${title}</button>`)
+  .join("");
+$("#dates").insertAdjacentHTML("afterbegin", icon("calendar"));
+$("#export").insertAdjacentHTML("afterbegin", icon("download"));
+$("#period").innerHTML =
+  '<option value="all">Jan – Jun 2025</option><option value="Q1">Q1 · Jan – Mar</option><option value="Q2">Q2 · Apr – Jun</option>' +
+  DATA.months
+    .map((m) => `<option value="${m.month}">${date(m.month)} 2025</option>`)
+    .join("");
+function group(data, key, fields) {
+  return [...new Set(data.map((r) => r[key]))]
+    .map((name) => {
+      const items = data.filter((r) => r[key] === name);
+      return {
+        name,
+        ...Object.fromEntries(fields.map((f) => [f, sum(items, f)])),
+      };
+    })
+    .sort((a, b) => b.spend - a.spend);
+}
+function scope() {
+  const v = $("#period").value;
+  const months = DATA.months.filter(
+    (m, i) =>
+      v === "all" ||
+      m.month === v ||
+      (v === "Q1" && i < 3) ||
+      (v === "Q2" && i >= 3),
+  );
+  const pick = (data) =>
+    data.filter((x) =>
+      months.some((m) => m.month === (x.month || x.usage_date.slice(0, 7))),
+    );
+  const totals = Object.fromEntries(
+    Object.keys(months[0])
+      .slice(1)
+      .map((k) => [k, sum(months, k)]),
+  );
+  const accounts = DATA.customers
+    .map((c) => {
+      const details = pick(DATA.accounts).filter(
+        (a) => a.id === c.principal_id,
+      );
+      const revenue = c.monthly_subscription_usd * months.length,
+        spend = sum(details, "spend");
+      return {
+        id: c.principal_id,
+        segment: c.segment,
+        revenue,
+        spend,
+        profit: revenue - spend,
+        margin: 1 - spend / revenue,
+        details,
+      };
+    })
+    .sort((a, b) => a.margin - b.margin);
+  const revenue = sum(accounts, "revenue"),
+    days = pick(DATA.daily);
+  return {
+    ...totals,
+    months,
+    accounts,
+    revenue,
+    margin: 1 - totals.spend / revenue,
+    days,
+    alerts: days.filter((d) => d.anomaly),
+    loss: accounts.filter((a) => a.margin < 0),
+    mix: pick(DATA.mix),
+    aliases: group(pick(DATA.aliases), "id", ["spend", "lines"]),
+  };
+}
+function scenario() {
+  const c = ctx;
+  const fraction = c.eligible
+    ? Math.min(
+        1,
+        Math.max(0, ((hit / 100) * c.research - c.reads) / c.eligible),
+      )
+    : 0;
+  const cache = c.pool * fraction,
+    routing = (c.routing * route) / 100,
+    gain = cache + routing;
+  return {
+    cache,
+    routing,
+    gain,
+    projected: c.spend - gain,
+    achieved: (c.reads + fraction * c.eligible) / c.research,
+  };
+}
+function kpi(name, value, info, id, i) {
+  return `<section class="kpi" style="--tone:${["#315fea", "#008974", "#b56800", "#7648db"][i]};--tint:${["#eaf0ff", "#def8f1", "#fff2da", "#f0eaff"][i]}"><div class="row">${name}<span class="icon">${icon(id)}</span></div><div class="value">${value}</div><small>${info}</small></section>`;
+}
+function cards(items) {
+  return (
+    '<div class="cards">' +
+    items.map((a, i) => kpi(...a, i)).join("") +
+    "</div>"
+  );
+}
+const head = (label, more = "") =>
+  `<div class="cardhead"><h2>${label}</h2>${more}</div>`;
+const link = (target, label) =>
+  `<button class="link" data-go="${target}">${label} →</button>`;
+const toggle = (items, selected, key) =>
+  `<div class="switch">${items.map((x) => `<button data-${key}="${x}" aria-pressed="${selected === x}" class="${selected === x ? "active" : ""}">${cap(x)}</button>`).join("")}</div>`;
+function table(cols, body) {
+  return `<div class="scroll"><table><thead><tr>${cols.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${body || '<tr><td colspan="8">No matches in this period.</td></tr>'}</tbody></table></div>`;
+}
+const line = (cells, id = "") =>
+  `<tr ${id ? 'data-id="' + id + '"' : ""}>${cells.map((x) => `<td>${x}</td>`).join("")}</tr>`;
+const action = (id, text) =>
+  `<button class="link" data-id="${id}">${text}</button>`;
+const bar = (w, color = colors[0]) =>
+  `<div class="track"><div style="width:${100 * w}%;background:${color}"></div></div>`;
+function trend() {
+  return `<section>${head("AI spend trend", toggle(["Daily", "Monthly"], mode, "mode"))}<div class="legend"><span class="key"><i class="line"></i>AI spend</span>${mode === "Daily" ? '<span class="key"><i class="line dash"></i>Prior 7-day avg</span>' : ""}<span class="key"><i class="dot" style="background:#ed7340"></i>${ctx.alerts.length} spikes</span></div><div class="plot"></div></section>`;
+}
+function draw() {
+  const el = $(".plot");
+  if (!el) return;
+  const daily = mode === "Daily",
+    list = daily ? ctx.days : ctx.months;
+  const values = list.map((r) => (daily ? r.daily_usd : r.spend));
+  const W = el.clientWidth,
+    H = el.clientHeight,
+    L = 42,
+    R = W - 14,
+    B = H - 25;
+  const step =
+    Math.ceil(
+      Math.max(
+        ...values,
+        ...(daily ? list.map((d) => d.prior_7d_avg_usd) : []),
+      ) /
+        4 /
+        (daily ? 5 : 50),
+    ) * (daily ? 5 : 50);
+  const x = (i) =>
+      L + (R - L) * (daily ? i / (list.length - 1) : (i + 0.5) / list.length),
+    y = (v) => B - ((B - 12) * v) / (4 * step);
+  let svg =
+    '<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#386dff" stop-opacity=".35"/><stop offset="1" stop-color="#386dff" stop-opacity=".025"/></linearGradient></defs>';
+  for (let j = 0; j <= 4; j++) {
+    const yy = y(j * step);
+    svg += `<path d="M${L} ${yy}H${R}" stroke="#e4eaf3" stroke-dasharray="4 3"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end">$${j * step}</text>`;
+  }
+  const count = Math.min(W < 440 ? 4 : 7, list.length);
+  for (let j = 0; j < count; j++) {
+    const i = Math.round((j * (list.length - 1)) / (count - 1 || 1));
+    svg += `<text text-anchor="${i === list.length - 1 && daily ? "end" : "middle"}" x="${x(i)}" y="${H - 4}">${daily ? date(list[i].usage_date, true) : date(list[i].month)}</text>`;
+  }
+  if (daily) {
+    const points = values.map((v, i) => x(i) + "," + y(v)).join(" ");
+    const avg = list
+      .map((v, i) =>
+        v.prior_7d_avg_usd == null ? "" : x(i) + "," + y(v.prior_7d_avg_usd),
+      )
+      .join(" ");
+    svg += `<polygon points="${L},${B} ${points} ${R},${B}" fill="url(#fill)"/><polyline points="${points}" stroke="#315fea" stroke-linejoin="round" stroke-width="2.1" fill="none"/><polyline points="${avg}" stroke="#049b85" stroke-width="2" stroke-dasharray="5 4" fill="none"/>`;
+  } else
+    values.forEach((v, i) => {
+      const w = Math.min(76, ((R - L) / values.length) * 0.56);
+      svg += `<rect x="${x(i) - w / 2}" y="${y(v)}" width="${w}" height="${B - y(v)}" fill="#315fea" rx="5"/>`;
+    });
+  list.forEach((d, i) => {
+    if (
+      daily
+        ? d.anomaly
+        : ctx.alerts.some((a) => a.usage_date.startsWith(d.month))
+    )
+      svg += `<circle cx="${x(i)}" cy="${y(values[i])}" r="5" fill="#ef7038" stroke="white" stroke-width="2"/>`;
+  });
+  el.innerHTML = `<svg role="img" aria-label="AI spend over time, ${ctx.alerts.length} daily anomalies">${svg}<path id="cursor" stroke="#8795b2" stroke-dasharray="4 3"/></svg>`;
+  const index = (e) =>
+    Math.max(
+      0,
+      Math.min(
+        list.length - 1,
+        Math.round(
+          ((e.clientX - el.getBoundingClientRect().left - L) / (R - L)) *
+            (daily ? list.length - 1 : list.length) -
+            (daily ? 0 : 0.5),
+        ),
+      ),
+    );
+  el.onpointermove = (e) => {
+    const i = index(e),
+      r = list[i],
+      tip = $("#tip");
+    $("#cursor").setAttribute("d", `M${x(i)} 8V${B}`);
+    tip.innerHTML = `<b>${date(daily ? r.usage_date : r.month, daily)} · ${usd(values[i])}</b><br>Retries &nbsp; ${usd(daily ? r.retry_usd : r.retry)}${daily ? "<br>7-day avg &nbsp; " + (r.prior_7d_avg_usd == null ? "—" : usd(r.prior_7d_avg_usd)) : ""}`;
+    tip.style.left =
+      Math.max(5, Math.min(innerWidth - 195, e.clientX + 12)) + "px";
+    tip.style.top = Math.max(4, e.clientY - 113) + "px";
+    tip.hidden = false;
+  };
+  el.onpointerleave = () => {
+    $("#tip").hidden = true;
+    $("#cursor").removeAttribute("d");
+  };
+  el.onclick = (e) => {
+    const r = list[index(e)];
+    if (daily) details("day:" + r.usage_date);
+    else {
+      $("#period").value = r.month;
+      mode = "Daily";
+      render();
+    }
+  };
+  el.style.cursor = "pointer";
+}
+function mixCard() {
+  const data = group(ctx.mix, dimension, ["spend"]);
+  let at = 0;
+  const stops = data
+    .map((d, i) => {
+      let start = at;
+      at += (d.spend / ctx.spend) * 100;
+      return colors[i] + " " + start + "% " + at + "%";
+    })
+    .join(",");
+  return `<section>${head("Spend mix", toggle(["feature", "model"], dimension, "dim"))}<div class="ring" style="background:conic-gradient(${stops})"><div><small>Total spend</small><b>${usd(ctx.spend)}</b></div></div><div class="mix">${data.map((d, i) => `<button data-id="mix:${d.name}"><i class="dot" style="background:${colors[i]}"></i>${cap(d.name)}<b>${usd(d.spend)}</b><span>${((100 * d.spend) / ctx.spend).toFixed(1)}%</span></button>`).join("")}</div></section>`;
+}
+function accountsTable(a) {
+  return table(
+    ["Customer", "Plan", "Revenue", "AI cost", "Margin"],
+    a
+      .map((c) =>
+        line(
+          [
+            action(c.id, c.id),
+            c.segment,
+            usd(c.revenue),
+            usd(c.spend),
+            `<b class="${c.margin < 0 ? "bad" : "good"}">${pct(c.margin)}</b>`,
+          ],
+          c.id,
+        ),
+      )
+      .join(""),
+  );
+}
+function savingsCard(full = false) {
+  const s = scenario(),
+    c = ctx;
+  return `<section class="saving">${head("Modeled savings", '<span class="pill" style="background:#ddf5eb;color:#00755f">' + pct(s.gain / c.spend) + " lower</span>")}<div class="amount">${usd(s.gain)}</div><p>Potential reduction in AI spend</p>
+ <div class="track">${[s.projected, s.cache, s.routing].map((v, i) => `<div style="width:${(100 * v) / c.spend}%;background:${colors[i]}"></div>`).join("")}</div>
+ ${["Projected spend", "Research caching", "Model routing"].map((name, i) => `<div class="row"><span class="key"><i class="dot" style="background:${colors[i]}"></i>${name}</span><b>${usd([s.projected, s.cache, s.routing][i])}</b></div>`).join("")}
+ ${full ? "" : '<button class="primary" data-go="savings">Adjust scenario →</button>'}</section>`;
+}
+function overview() {
+  const c = ctx,
+    s = scenario();
+  rows = c.months.map((m) => ({
+    month: m.month,
+    ai_cost_usd: m.spend,
+    tasks: m.tasks,
+    retries_usd: m.retry,
+    untagged_usd: m.shadow,
+    cache_hit_pct: (100 * m.hits) / m.inputs,
+  }));
+  return (
+    cards([
+      [
+        "Total AI spend",
+        usd(c.spend),
+        num(c.tasks) + " tasks · " + usd(c.spend / c.tasks) + " per task",
+        "money",
+      ],
+      [
+        "Gross margin",
+        pct(c.margin),
+        usd(c.revenue) + " subscription revenue",
+        "margin",
+      ],
+      [
+        "Untagged spend",
+        usd(c.shadow),
+        pct(c.shadow / c.spend) + " of AI costs",
+        "shadow",
+      ],
+      [
+        "Savings potential",
+        usd(s.gain),
+        pct(s.gain / c.spend) + " modeled reduction",
+        "savings",
+      ],
+    ]) +
+    `<div class="grid">${trend()}${mixCard()}</div><div class="grid"><section>${head("Lowest customer margins", link("customers", "All accounts"))}<p style="margin-bottom:14px">${c.loss.length} of ${c.accounts.length} accounts cost more to serve than they pay.</p>${accountsTable(c.accounts.slice(0, 5))}</section>${savingsCard()}</div>`
+  );
+}
+function customers() {
+  const c = ctx;
+  return (
+    cards([
+      [
+        "Subscription revenue",
+        usd(c.revenue),
+        c.accounts.length + " subscribed customers",
+        "money",
+      ],
+      [
+        "Attributed AI cost",
+        usd(c.spend - c.shadow),
+        "Excludes untagged spend",
+        "customers",
+      ],
+      [
+        "Loss-making accounts",
+        c.loss.length,
+        "Across selected period",
+        "shadow",
+      ],
+      [
+        "Combined loss",
+        usd(-sum(c.loss, "profit") || 0),
+        "Loss-making accounts only",
+        "margin",
+      ],
+    ]) +
+    `<section>${head("Customer profitability", '<div class="tools"><input type="search" id="search" aria-label="Search accounts" placeholder="Search org ID"><select aria-label="Plan" id="segment"><option>All</option>' + [...new Set(c.accounts.map((a) => a.segment))].map((x) => "<option>" + x + "</option>").join("") + '</select><select aria-label="Sort" id="order"><option>Margin ↑</option><option>Margin ↓</option><option>AI cost ↓</option></select></div>')}<div id="accounts"></div></section><p class="info">Select an account to inspect monthly economics. Customer margins exclude untagged charges. The overall margin includes every clean charge.</p>`
+  );
+}
+function filterAccounts() {
+  const list = ctx.accounts.filter(
+    (a) =>
+      (segment === "All" || a.segment === segment) &&
+      a.id.includes(search.toLowerCase().trim()),
+  );
+  if (order === "Margin ↓") list.reverse();
+  if (order === "AI cost ↓") list.sort((a, b) => b.spend - a.spend);
+  $("#accounts").innerHTML = accountsTable(list);
+  $("#export").disabled = !list.length;
+  rows = list.map((a) => ({
+    customer: a.id,
+    plan: a.segment,
+    revenue_usd: a.revenue,
+    ai_cost_usd: a.spend,
+    profit_usd: a.profit,
+    margin_pct: a.margin * 100,
+  }));
+}
+function alerts() {
+  const c = ctx;
+  rows = c.days;
+  return `<div class="grid">${trend()}<section>${head("Retry spend")}<div class="amount" style="color:var(--ink)">${usd(c.retry)}</div><p>${pct(c.retry / c.spend)} of spend in this period</p><br>${group(
+    c.mix,
+    "feature",
+    ["spend", "retry"],
+  )
+    .sort((a, b) => b.retry - a.retry)
+    .map(
+      (x) =>
+        `<div class="row">${cap(x.name)}<b>${usd(x.retry)}</b></div>${bar(x.retry / (c.retry || 1), "#ef8a44")}`,
+    )
+    .join("")}</section></div>
+ <section>${head("Daily anomalies", '<span class="pill">' + c.alerts.length + " flagged</span>")}${table(["Date", "Spend", "Prior 7-day avg", "Multiple", "Retries", "Retry share"], c.alerts.map((d) => line([action("day:" + d.usage_date, date(d.usage_date, true)), usd(d.daily_usd), usd(d.prior_7d_avg_usd), (d.daily_usd / d.prior_7d_avg_usd).toFixed(2) + "×", usd(d.retry_usd), pct(d.retry_usd / d.daily_usd)], "day:" + d.usage_date)).join(""))}</section>
+ <p class="info">Flags require spend above twice the average of the previous seven complete days. The baseline includes history before the selected period. Select a day to see its cost breakdown.</p>`;
+}
+function savings() {
+  return `<div class="grid equal"><section>${head("Scenario inputs", '<button id="reset">Reset defaults</button>')}
+ <label class="row" for="hit">Research cache hit target<b id="hitValue"></b></label><input type="range" min="0" max="100" id="hit" value="${hit}">
+ <label class="row" for="route">Simple tasks routed to small model<b id="routeValue"></b></label><input type="range" min="0" max="100" id="route" value="${route}">
+ <p id="achieved"></p></section><div id="result" aria-live="polite"></div></div><section id="comparison"></section>
+ <p class="info">Only uncached research inputs can become reads. Writes stay unchanged. Routing applies to simple tasks on frontier and mid models at the rates in effect on each billing date. Validate output quality and latency before rolling out either change.</p>`;
+}
+function simulate() {
+  const c = ctx,
+    s = scenario();
+  $("#hitValue").textContent = hit + "%";
+  $("#routeValue").textContent = route + "%";
+  $("#achieved").textContent =
+    "Research cache hits move from " +
+    pct(c.reads / c.research) +
+    " to " +
+    pct(s.achieved) +
+    ". Existing reads are retained. Cache writes cap the attainable hit rate at " +
+    pct((c.reads + c.eligible) / c.research) +
+    ".";
+  $("#result").innerHTML = savingsCard(true);
+  $("#comparison").innerHTML =
+    head("Cost and margin impact") +
+    [c.spend, c.spend - s.cache, s.projected]
+      .map(
+        (v, i) =>
+          `<div class="row"><b>${["Current spend", "After caching", "After caching and routing"][i]}</b><span>${usd(v)} · ${pct(1 - v / c.revenue)} margin</span></div>${bar(v / c.spend, colors[i])}`,
+      )
+      .join("");
+  rows = [
+    {
+      period: $("#period").selectedOptions[0].text,
+      target_pct: hit,
+      routing_pct: route,
+      achieved_pct: s.achieved * 100,
+      current_usd: c.spend,
+      cache_savings_usd: s.cache,
+      routing_savings_usd: s.routing,
+      projected_usd: s.projected,
+      projected_margin_pct: 100 * (1 - s.projected / c.revenue),
+    },
+  ];
+}
+function quality() {
+  const a = DATA.audit,
+    c = ctx;
+  rows = c.aliases.map((r) => ({
+    credential: r.name,
+    untagged_lines: r.lines,
+    untagged_usd: r.spend,
+  }));
+  return `<div class="grid equal"><section>${head("Unassigned costs")}<div class="value">${usd(c.shadow)}</div><p>${num(c.missing)} billing lines · ${pct(c.shadow / c.spend)} of spend</p>${bar(c.shadow / c.spend, "#eda642")}<p>Missing owners are valid charges. Trace each credential to a principal before attributing costs to a customer. Credential rotation can create multiple aliases for one principal.</p></section>
+ <section>${head("Full import audit", '<span class="pill">Jan – Jun 2025</span>')}${table(["Stage", "Billing lines", "Spend"], ["raw", "clean", "quarantined"].map((k) => line([cap(k), num(a[k + "_rows"]), usd(a[k + "_usd"])])).join(""))}<p class="good">Reconciliation difference &nbsp; ${usd(a.difference_usd)}</p></section></div>
+ <div class="grid"><section>${head("Untagged spend by credential")}${table(["Credential", "Lines", "Cost", "Share"], c.aliases.map((x) => line([x.name, num(x.lines), usd(x.spend), pct(x.spend / c.shadow)])).join(""))}</section><section style="align-self:start">${head("Quarantine reasons")}<p>Full import · excluded from all KPIs</p><br>${Object.entries(
+   a.reasons,
+ )
+   .map(
+     ([k, n]) =>
+       `<div class="row">${cap(k.replaceAll("_", " "))}<b>${n}</b></div>${bar(n / a.quarantined_rows, "#ef8a44")}`,
+   )
+   .join("")}</section></div>`;
+}
+function details(id) {
+  const c = ctx;
+  let title, body;
+  if (id.startsWith("day:")) {
+    const d = c.days.find((x) => x.usage_date === id.slice(4));
+    title = date(d.usage_date, true) + " · " + usd(d.daily_usd);
+    body = `<p>${d.anomaly ? "Spike detected" : "Daily spend"} · ${d.prior_7d_avg_usd == null ? "Insufficient baseline history" : usd(d.prior_7d_avg_usd) + " prior seven-day average"}</p><br><div class="row">Retry spend<b>${usd(d.retry_usd)}</b></div>${bar(d.retry_usd / d.daily_usd, "#ef8a44")}<div class="row">Other spend<b>${usd(d.daily_usd - d.retry_usd)}</b></div>${bar(1 - d.retry_usd / d.daily_usd)}<p>${d.anomaly ? "Check retry limits, timeouts and backoff policies for this date." : "No spike flagged by the seven-day rule."}</p>`;
+  } else if (id.startsWith("mix:")) {
+    const name = id.slice(4),
+      data = c.mix.filter((x) => x[dimension] === name),
+      field = dimension === "model" ? "feature" : "model";
+    title = cap(name) + " · " + usd(sum(data, "spend"));
+    body =
+      `<p>Retry spend ${usd(sum(data, "retry"))} · Input cache hit rate ${pct(sum(data, "hits") / sum(data, "inputs"))}</p>` +
+      table(
+        [cap(field), "Spend", "Share"],
+        group(data, field, ["spend"])
+          .map((x) =>
+            line([
+              cap(x.name),
+              usd(x.spend),
+              pct(x.spend / sum(data, "spend")),
+            ]),
+          )
+          .join(""),
+      );
+  } else {
+    const a = c.accounts.find((x) => x.id === id),
+      fee = a.revenue / c.months.length;
+    title = a.id + " · " + a.segment;
+    body =
+      `<p>${usd(a.profit)} gross profit · ${pct(a.margin)} margin</p>` +
+      table(
+        ["Month", "Revenue", "AI spend", "Margin"],
+        c.months
+          .map((m) => {
+            const spend =
+              a.details.find((x) => x.month === m.month)?.spend || 0;
+            return line([
+              date(m.month),
+              usd(fee),
+              usd(spend),
+              '<b class="' +
+                (fee < spend ? "bad" : "good") +
+                '">' +
+                pct(1 - spend / fee) +
+                "</b>",
+            ]);
+          })
+          .join(""),
+      ) +
+      `<p>${a.margin < 0 ? "Review included usage and overage pricing." : "Subscription revenue covers attributed AI spend."}</p>`;
+  }
+  $("#tip").hidden = true;
+  $("#details").innerHTML = '<h2 id="title">' + title + "</h2>" + body;
+  $("dialog").showModal();
+}
+function render() {
+  $("#tip").hidden = true;
+  ctx = scope();
+  $("h1").textContent = page === "overview" ? "Cost overview" : pages[page];
+  document.querySelectorAll("nav button").forEach((b) => {
+    b.classList.toggle("active", b.dataset.go === page);
+    b.setAttribute("aria-current", b.dataset.go === page ? "page" : "false");
+  });
+  $("#view").innerHTML = { overview, customers, alerts, savings, quality }[
+    page
+  ]();
+  if (page === "customers") {
+    $("#segment").value = segment;
+    $("#order").value = order;
+    $("#search").value = search;
+    $("#segment").onchange = (e) => {
+      segment = e.target.value;
+      filterAccounts();
+    };
+    $("#order").onchange = (e) => {
+      order = e.target.value;
+      filterAccounts();
+    };
+    $("#search").oninput = (e) => {
+      search = e.target.value;
+      filterAccounts();
+    };
+    filterAccounts();
+  }
+  if (page === "savings") {
+    $("#hit").oninput = (e) => {
+      hit = +e.target.value;
+      simulate();
+    };
+    $("#route").oninput = (e) => {
+      route = +e.target.value;
+      simulate();
+    };
+    $("#reset").onclick = () => {
+      hit = 50;
+      route = 100;
+      render();
+    };
+    simulate();
+  }
+  $("#export").disabled = !rows.length;
+  draw();
+}
+document.addEventListener("click", (e) => {
+  const target = e.target.closest("[data-id],[data-go],[data-mode],[data-dim]");
+  if (!target) return;
+  const d = target.dataset;
+  if (d.id) return details(d.id);
+  if (d.go) {
+    page = d.go;
+    window.scrollTo(0, 0);
+    if (page === "customers") {
+      search = "";
+      segment = "All";
+      order = "Margin ↑";
+    }
+  }
+  if (d.mode) mode = d.mode;
+  if (d.dim) dimension = d.dim;
+  render();
+  if (d.mode || d.dim)
+    $(
+      d.mode ? '[data-mode="' + mode + '"]' : '[data-dim="' + dimension + '"]',
+    ).focus({ preventScroll: true });
+});
+$("#period").onchange = render;
+$("dialog").onclose = () => {
+  $("#details").replaceChildren();
+};
+$("#close").onclick = () => $("dialog").close();
+$("#export").onclick = () => {
+  if (!rows.length) return;
+  const fields = Object.keys(rows[0]);
+  const csv = [
+    fields.join(","),
+    ...rows.map((row) =>
+      fields
+        .map((k) => {
+          const x = row[k];
+          return typeof x === "number" && !Number.isInteger(x)
+            ? x.toFixed(2)
+            : '"' + String(x ?? "").replaceAll('"', '""') + '"';
+        })
+        .join(","),
+    ),
+  ].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = "finops-" + page + "-" + $("#period").value + ".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+window.addEventListener("resize", draw);
+render();
+</script></body></html>

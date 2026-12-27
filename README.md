@@ -4,6 +4,26 @@
 
 [Executive brief](docs/executive_brief.md) · [Power BI build guide](powerbi/BUILD_GUIDE.md) · [KPI snapshot](docs/kpi_snapshot.json) · [Data quality audit](docs/data_quality_audit.md)
 
+## Interactive dashboard
+
+Download [index.html](index.html) using **Download raw file** and open it in a modern browser. The file contains the interface and aggregate data for this synthetic case. It works without a database connection, account, API key or paid software.
+
+![Interactive AI cost dashboard with daily spend spikes, customer margins and modeled savings](docs/assets/04_interactive.png)
+
+| Explore | Try this |
+| --- | --- |
+| Overview | Switch between daily and monthly spend. Select a bar to open that month or a legend row to inspect a feature or model family. |
+| Customer margins | Filter by plan and open `org_01` to inspect its March loss. Untagged spend only enters the portfolio margin. |
+| Spend alerts | Open February 12 to see how much of the spike came from retries. The seven-day baseline uses history before your filter. |
+| Savings lab | Move both sliders to zero, then restore the defaults. The calculation caps additional reads at available uncached inputs and preserves writes. |
+| Data quality | Rank credentials with missing owners. The quarantine audit covers the full import even when one month is selected. |
+
+**Export CSV** downloads monthly totals on Overview, filtered accounts on Customer margins, daily costs on Spend alerts, the current scenario in Savings lab or the credential breakdown on Data quality.
+
+To refresh after exporting the star schema, run `python -m src.build_dashboard` from the repository root. The [builder](src/build_dashboard.py) reads the five CSVs into in-memory SQLite, runs the daily anomaly SQL and aggregates the cost pools. It checks counts and spend against the KPI snapshot before embedding the data with the [dashboard source](dashboard/).
+
+The HTML dashboard is separate from the Power BI Desktop build kit. A native PBIX report is still pending.
+
 ## Business Problem Solved
 
 A B2B SaaS team charges a flat subscription while AI costs rise with usage. In this synthetic January–June 2025 case, one customer paid $29 in March and used $63.62 of AI services. The observatory shows Finance which plans to review and Engineering where to reduce costs. The largest modeled opportunity is better prompt caching on the research feature.
@@ -46,6 +66,7 @@ flowchart LR
     E --> F["KPI snapshot"]
     D --> G["Star schema CSVs"]
     G --> H["Power BI Desktop"]
+    G --> J["Offline HTML dashboard"]
     F --> I["Preview charts"]
     G --> I
 ```
