@@ -69,3 +69,22 @@ def test_visual_references_and_geometry():
     for bookmark in read(DEF / "bookmarks/bookmarks.json")["items"]:
         state = read(DEF / "bookmarks" / (bookmark["name"]+".bookmark.json"))["explorationState"]
         assert state["activeSection"] in pages
+
+
+def test_pricing_review_against_export():
+    import sqlite3
+    from contextlib import closing
+
+    import pandas as pd
+
+    with closing(sqlite3.connect(":memory:")) as db:
+        for table in ("dim_date", "dim_customer", "fact_ai_usage"):
+            pd.read_csv(ROOT / "data/powerbi" / (table + ".csv")).to_sql(table, db, index=False)
+        sql = (ROOT / "sql/06_pricing_shortfall.sql").read_text()
+        assert db.execute(sql).fetchall() == [("Startup", 4, 888, 1344.07, 456.07)]
+        db.execute("DELETE FROM dim_date WHERE month <> '2025-03'")
+        db.execute("DELETE FROM fact_ai_usage WHERE usage_date NOT LIKE '2025-03-%'")
+        db.execute("DELETE FROM dim_customer WHERE principal_id <> 'org_01'")
+        assert db.execute(sql).fetchall() == [("Startup", 1, 29, 63.62, 34.62)]
+        db.execute("UPDATE dim_customer SET monthly_subscription_usd=100")
+        assert db.execute(sql).fetchall() == []

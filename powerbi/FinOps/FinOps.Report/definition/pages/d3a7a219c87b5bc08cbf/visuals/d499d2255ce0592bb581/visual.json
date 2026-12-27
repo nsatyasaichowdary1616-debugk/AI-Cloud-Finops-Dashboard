@@ -87,7 +87,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Loss Accounts'"
+                  "Value": "'Pricing Shortfall'"
                 }
               }
             },
@@ -139,11 +139,11 @@
                       "Entity": "fact_ai_usage"
                     }
                   },
-                  "Property": "Loss Accounts"
+                  "Property": "Pricing Shortfall"
                 }
               },
-              "queryRef": "fact_ai_usage.Loss Accounts",
-              "nativeQueryRef": "Loss Accounts"
+              "queryRef": "fact_ai_usage.Pricing Shortfall",
+              "nativeQueryRef": "Pricing Shortfall"
             }
           ]
         }

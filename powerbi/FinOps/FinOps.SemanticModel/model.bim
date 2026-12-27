@@ -656,6 +656,34 @@
             ],
             "displayFolder": "05 | Decisions",
             "formatString": "0.00%;-0.00%;0.00%"
+          },
+          {
+            "name": "Pricing Shortfall",
+            "expression": [
+              "COALESCE (",
+              "    SUMX (",
+              "        FILTER ( VALUES ( dim_customer[principal_id] ),",
+              "            NOT ISBLANK ( dim_customer[principal_id] ) ),",
+              "        MAX ( 0, - [AI Gross Profit] )",
+              "    ), 0",
+              ")"
+            ],
+            "displayFolder": "06 | Pricing review",
+            "formatString": "$#,0.00;($#,0.00);$0.00"
+          },
+          {
+            "name": "Pricing Review",
+            "expression": [
+              "VAR LossCount = [Loss Accounts]",
+              "VAR GapUSD = FORMAT ( [Pricing Shortfall], \"$#,0.00\" )",
+              "RETURN",
+              "    SWITCH ( TRUE (),",
+              "        LossCount = 0, \"All selected accounts cover their attributed AI costs.\",",
+              "        LossCount = 1, \"One account falls short by \" & GapUSD & \". Review its included usage.\",",
+              "        FORMAT ( LossCount, \"0\" ) & \" accounts fall short by \" & GapUSD & \" combined. Review their included usage.\"",
+              "    )"
+            ],
+            "displayFolder": "06 | Pricing review"
           }
         ]
       },

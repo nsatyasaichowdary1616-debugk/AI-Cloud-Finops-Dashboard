@@ -15,6 +15,9 @@ VAR Checks =
         ROW ( "Metric", "Revenue USD", "Actual", [Subscription Revenue], "Expected", 30792 ),
         ROW ( "Metric", "Margin (percent)", "Actual", 100 * [AI Gross Margin %], "Expected", 90.27 ),
         ROW ( "Metric", "Loss accounts", "Actual", [Loss Accounts], "Expected", 4 ),
+        ROW ( "Metric", "Pricing shortfall USD", "Actual", [Pricing Shortfall], "Expected", 456.07 ),
+        ROW ( "Metric", "March org_01 shortfall USD", "Actual", CALCULATE ( [Pricing Shortfall], dim_date[month] = "2025-03", dim_customer[principal_id] = "org_01" ), "Expected", 34.62 ),
+        ROW ( "Metric", "Growth shortfall USD", "Actual", CALCULATE ( [Pricing Shortfall], dim_customer[segment] = "Growth" ), "Expected", 0 ),
         ROW ( "Metric", "Unassigned USD", "Actual", [Untagged Spend], "Expected", 267.53 ),
         ROW ( "Metric", "Daily spikes", "Actual", [Daily Spikes], "Expected", 3 ),
         ROW ( "Metric", "Retry USD", "Actual", [Retry Waste $], "Expected", 170.97 ),
@@ -23,4 +26,4 @@ VAR Checks =
         ROW ( "Metric", "Both controls at zero", "Actual", NoChange, "Expected", 2995.77 )
     )
 RETURN
-    ADDCOLUMNS ( Checks, "Result", IF ( ROUND ( [Actual], 2 ) = [Expected], "PASS", "CHECK" ) )
+    ADDCOLUMNS ( Checks, "Result", IF ( NOT ISBLANK ( [Actual] ) && ROUND ( [Actual], 2 ) = [Expected], "PASS", "CHECK" ) )

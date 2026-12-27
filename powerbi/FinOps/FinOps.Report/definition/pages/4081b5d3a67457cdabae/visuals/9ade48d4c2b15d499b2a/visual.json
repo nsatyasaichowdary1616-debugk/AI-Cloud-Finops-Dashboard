@@ -87,7 +87,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Subscription Revenue'"
+                  "Value": "'Total AI Cost'"
                 }
               }
             },
@@ -139,11 +139,11 @@
                       "Entity": "fact_ai_usage"
                     }
                   },
-                  "Property": "Subscription Revenue"
+                  "Property": "Total AI Cost"
                 }
               },
-              "queryRef": "fact_ai_usage.Subscription Revenue",
-              "nativeQueryRef": "Subscription Revenue"
+              "queryRef": "fact_ai_usage.Total AI Cost",
+              "nativeQueryRef": "Total AI Cost"
             }
           ]
         }

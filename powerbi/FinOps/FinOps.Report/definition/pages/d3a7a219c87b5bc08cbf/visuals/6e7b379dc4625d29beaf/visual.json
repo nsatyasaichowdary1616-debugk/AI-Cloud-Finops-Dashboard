@@ -87,7 +87,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'AI Gross Margin %'"
+                  "Value": "'Loss Accounts'"
                 }
               }
             },
@@ -139,11 +139,11 @@
                       "Entity": "fact_ai_usage"
                     }
                   },
-                  "Property": "AI Gross Margin %"
+                  "Property": "Loss Accounts"
                 }
               },
-              "queryRef": "fact_ai_usage.AI Gross Margin %",
-              "nativeQueryRef": "AI Gross Margin %"
+              "queryRef": "fact_ai_usage.Loss Accounts",
+              "nativeQueryRef": "Loss Accounts"
             }
           ]
         }

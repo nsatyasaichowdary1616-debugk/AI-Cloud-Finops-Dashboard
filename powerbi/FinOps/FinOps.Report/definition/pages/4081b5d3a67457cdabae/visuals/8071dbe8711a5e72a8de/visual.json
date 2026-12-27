@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
   "name": "8071dbe8711a5e72a8de",
   "position": {
-    "x": 898,
-    "y": 570,
-    "width": 520,
-    "height": 260,
+    "x": 22,
+    "y": 762,
+    "width": 1396,
+    "height": 68,
     "z": 11000,
     "tabOrder": 11000
   },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "card",
     "visualContainerObjects": {
       "background": [
         {
@@ -27,7 +27,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#E0F3EF'"
                     }
                   }
                 }
@@ -73,25 +73,35 @@
             }
           }
         }
-      ],
-      "title": [
+      ]
+    },
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_ai_usage"
+                    }
+                  },
+                  "Property": "Pricing Review"
+                }
+              },
+              "queryRef": "fact_ai_usage.Pricing Review",
+              "nativeQueryRef": "Pricing Review"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "labels": [
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Spend by model family'"
-                }
-              }
-            },
-            "fontColor": {
+            "color": {
               "solid": {
                 "color": {
                   "expr": {
@@ -105,85 +115,26 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "16D"
                 }
               }
-            },
-            "bold": {
+            }
+          }
+        }
+      ],
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'left'"
+                  "Value": "false"
                 }
               }
             }
           }
         }
       ]
-    },
-    "query": {
-      "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dim_model_pricing"
-                    }
-                  },
-                  "Property": "model_family"
-                }
-              },
-              "queryRef": "dim_model_pricing.model_family",
-              "nativeQueryRef": "model_family"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_ai_usage"
-                    }
-                  },
-                  "Property": "Total AI Cost"
-                }
-              },
-              "queryRef": "fact_ai_usage.Total AI Cost",
-              "nativeQueryRef": "Total AI Cost"
-            }
-          ]
-        },
-        "Tooltips": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_ai_usage"
-                    }
-                  },
-                  "Property": "Retry Waste $"
-                }
-              },
-              "queryRef": "fact_ai_usage.Retry Waste $",
-              "nativeQueryRef": "Retry Waste $"
-            }
-          ]
-        }
-      }
     }
   }
 }

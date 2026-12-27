@@ -1,36 +1,30 @@
-# AI & Cloud FinOps Cost Observatory
+# Power BI case study | AI costs and subscription pricing
 
-**A 90.27% AI gross margin hid losses on 4 of 20 customer accounts.**
+**A 90.27% AI gross margin hid a $456.07 shortfall across four Startup accounts.** Over six months those accounts generated $888 in revenue and incurred $1,344.07 in attributed AI costs. Each lost money in every month.
 
-[Executive brief](docs/executive_brief.md) · [Power BI build guide](powerbi/BUILD_GUIDE.md) · [KPI snapshot](docs/kpi_snapshot.json) · [Data quality audit](docs/data_quality_audit.md)
+[Open in Power BI Desktop](powerbi/START-HERE.md) · [Report project](powerbi/FinOps/) · [DAX measures](powerbi/measures.dax) · [SQL evidence](sql/06_pricing_shortfall.sql) · [Executive brief](docs/executive_brief.md)
 
-## Interactive dashboard
+## Decision for Finance and Engineering
 
-Download [index.html](index.html) using **Download raw file** and open it in a modern browser. The file contains the interface and aggregate data for this synthetic case. It works without a database connection, account, API key or paid software.
+Review the usage included in the Startup plan and pilot prompt caching on Research. Track margin by account alongside answer quality and latency. The $456.07 gap covers attributed AI charges only. Other operating costs and $267.53 of unassigned AI spend are outside that calculation.
 
-![Interactive AI cost dashboard with daily spend spikes, customer margins and modeled savings](docs/assets/04_interactive.png)
+This is a synthetic B2B SaaS case covering January–June 2025 with illustrative USD rates. The Power BI project includes 59,700 clean billing lines, four dimension tables, 35 DAX measures and two disconnected scenario controls.
 
-| Explore | Try this |
-| --- | --- |
-| Overview | Switch between daily and monthly spend. Select a bar to open that month or a legend row to inspect a feature or model family. |
-| Customer margins | Filter by plan and open `org_01` to inspect its March loss. Untagged spend only enters the portfolio margin. |
-| Spend alerts | Open February 12 to see how much of the spike came from retries. The seven-day baseline uses history before your filter. |
-| Savings lab | Move both sliders to zero, then restore the defaults. The calculation caps additional reads at available uncached inputs and preserves writes. |
-| Data quality | Rank credentials with missing owners. The quarantine audit covers the full import even when one month is selected. |
+## Explore the Power BI report
 
-**Export CSV** downloads monthly totals on Overview, filtered accounts on Customer margins, daily costs on Spend alerts, the current scenario in Savings lab or the credential breakdown on Data quality.
+Download the full repository, extract it and open **`powerbi/FinOps/FinOps.pbip`** in Power BI Desktop on Windows. Keep both sibling folders with it. Select **Home → Refresh** to load the embedded snapshots.
 
-To refresh after exporting the star schema, run `python -m src.build_dashboard` from the repository root. The [builder](src/build_dashboard.py) reads the five CSVs into in-memory SQLite, runs the daily anomaly SQL and aggregates the cost pools. It checks counts and spend against the KPI snapshot before embedding the data with the [dashboard source](dashboard/).
+| Report page | Try this | Decision |
+| --- | --- | --- |
+| Overview | Switch Plan from Startup to Growth. Watch the pricing shortfall and summary change. | Determine which segment needs review. |
+| Customer margins | Inspect the monthly matrix. Drill through on `org_01` and select March. | Explain how $29 of revenue left a $34.62 gap. |
+| Spend alerts | Hover over February 12 and compare the $79.64 bill to the $16.25 baseline. | Investigate $62.63 of retry charges. |
+| Savings lab | Compare zero intervention with 50% research cache hits and 100% eligible routing. | Estimate the upside before committing to a rollout. |
+| Data quality | Rank credentials by unassigned cost. | Resolve ownership before charging customers. |
 
-## Power BI Desktop
+**How to read the shortfall.** Calculate each subscriber’s revenue less attributed AI costs across the selected months. Add only the deficits. Profitable accounts cannot cancel them. Monthly shortfalls can sum to a different number if an account recovers later.
 
-Open the [project instructions](powerbi/START-HERE.md) for the editable [FinOps PBIP](powerbi/FinOps/FinOps.pbip). Download the entire project folder, keep the sibling report and model folders together and refresh in Desktop. The five CSV snapshots are embedded in Power Query. The model includes four relationships, two scenario inputs and 33 measures.
-
-Five main pages cover unit economics, customer margins, alerts, savings and ownership. Account drill-through and a daily tooltip have their own pages. The [DAX check query](powerbi/Check-results.dax) compares 12 results to the SQL case. Desktop execution and PBIX export remain unverified on Linux.
-
-## Business Problem Solved
-
-A B2B SaaS team charges a flat subscription while AI costs rise with usage. In this synthetic January–June 2025 case, one customer paid $29 in March and used $63.62 of AI services. The observatory shows Finance which plans to review and Engineering where to reduce costs. The largest modeled opportunity is better prompt caching on the research feature.
+**Verification.** Local checks cover source data, file structure and visual bindings. Run the [15-result DAX query](powerbi/Check-results.dax) in Desktop to check the model. Desktop rendering, DAX execution and PBIX export remain unverified on Linux.
 
 ## Key Business Findings
 
@@ -44,7 +38,7 @@ A B2B SaaS team charges a flat subscription while AI costs rise with usage. In t
 
 **Scenario estimate** — At fixed volume, raising research cache hits to 50% and routing 100% of eligible simple tasks from frontier and mid models to a small model lowers projected spend from **$2,995.77 to $1,790.49**. That saves **$1,205.28 (40.23%)** in the model. Research is complex, so the changes affect separate workloads. The estimate excludes retry removal.
 
-## Preview gallery
+## Supporting analysis · Python charts
 
 ### Review the lowest-margin accounts
 ![Ranked AI gross margins with four loss-making accounts](docs/assets/01_customer_margin_whales.png)
@@ -55,9 +49,7 @@ A B2B SaaS team charges a flat subscription while AI costs rise with usage. In t
 ### Compare modeled savings
 ![Waterfall from current spend through cache and routing savings to projected spend](docs/assets/03_savings_waterfall.png)
 
-These static previews use matplotlib. The [Power BI kit](powerbi/BUILD_GUIDE.md) includes a three-page layout, DAX measures and two interactive scenario controls to build in Desktop.
-
-<!-- Power BI walkthrough GIF slot. Insert the recorded Desktop walkthrough here. -->
+These figures come from the Python pipeline. The editable report is in [powerbi/FinOps](powerbi/FinOps/).
 
 ## System architecture
 
@@ -69,7 +61,9 @@ flowchart LR
     D --> E["SQL reports"]
     E --> F["KPI snapshot"]
     D --> G["Star schema CSVs"]
-    G --> H["Power BI Desktop"]
+    G --> H["Power Query snapshots"]
+    H --> K["Power BI semantic model and DAX"]
+    K --> L["Power BI report and drill-through"]
     G --> J["Offline HTML dashboard"]
     F --> I["Preview charts"]
     G --> I
@@ -136,14 +130,16 @@ Raw usage logs are deterministic synthetic data aligned with a subset of FOCUS 1
 - Read, write and uncached input tokens are mutually exclusive. Cache hit rate divides input read tokens by all input tokens. Output stays separate.
 - AI gross margin deducts AI charges from subscription revenue and divides by revenue. Company totals include unowned charges. Individual account margins exclude them.
 
-## Run Locally in 3 Commands
+## Rebuild the project
+
+Use a working copy. Regeneration replaces the generated report and model files, including any manual edits.
 
 From the repository root, use Python 3.11+ in an active virtual environment and a shell supporting `&&` such as Bash or PowerShell 7. Run each line in order.
 
 ```bash
 python -m pip install -r requirements.txt
 python -m src.generate_data && python -m src.load_and_clean
-python -m src.run_sql_and_export && python -m src.generate_preview_charts && python -m src.verify_all
+python -m src.run_sql_and_export && python -m src.build_powerbi && python -m src.build_dashboard && python -m src.generate_preview_charts && python -m src.verify_all
 ```
 
 For a manual rebuild in Power BI Desktop, import the [five CSVs](data/powerbi/) directly, then follow the [relationship and slicer setup](powerbi/BUILD_GUIDE.md) and add the [DAX measures](powerbi/measures.dax).
@@ -153,3 +149,21 @@ For a manual rebuild in Power BI Desktop, import the [five CSVs](data/powerbi/) 
 - Flat monthly subscriptions omit plan changes. Join actual invoices and credit notes before repricing.
 - The spike rule treats every synthetic retry as avoidable. Add request traces to distinguish recovery from repeated failure.
 - Savings assume unchanged token volume. Compare latency, quality and actual charges in a controlled rollout.
+
+## Optional browser demo
+
+The [45-second video](FinOps-Walkthrough.mp4) shows the HTML version. Download [index.html](index.html) using **Download raw file** and open it in a modern browser. The file contains the interface and aggregate data for this synthetic case. It works without a database connection, account, API key or paid software.
+
+![Interactive AI cost dashboard with daily spend spikes, customer margins and modeled savings](docs/assets/04_interactive.png)
+
+| Explore | Try this |
+| --- | --- |
+| Overview | Switch between daily and monthly spend. Select a bar to open that month or a legend row to inspect a feature or model family. |
+| Customer margins | Filter by plan and open `org_01` to inspect its March loss. Untagged spend only enters the portfolio margin. |
+| Spend alerts | Open February 12 to see how much of the spike came from retries. The seven-day baseline uses history before your filter. |
+| Savings lab | Move both sliders to zero, then restore the defaults. The calculation caps additional reads at available uncached inputs and preserves writes. |
+| Data quality | Rank credentials with missing owners. The quarantine audit covers the full import even when one month is selected. |
+
+**Export CSV** downloads monthly totals on Overview, filtered accounts on Customer margins, daily costs on Spend alerts, the current scenario in Savings lab or the credential breakdown on Data quality.
+
+To refresh after exporting the star schema, run `python -m src.build_dashboard` from the repository root. The [builder](src/build_dashboard.py) reads the five CSVs into in-memory SQLite, runs the daily anomaly SQL and aggregates the cost pools. It checks counts and spend against the KPI snapshot before embedding the data with the [dashboard source](dashboard/).

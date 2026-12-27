@@ -2,13 +2,19 @@
 
 This package includes an editable Power BI project (PBIP). It uses synthetic billing for January through June 2025 and illustrative USD model rates. The source includes 59,700 clean billing lines and four dimensions. No online account, API token, database or local CSV path is required to read the embedded snapshot.
 
+## The pricing decision
+
+Start on Overview with the full period. Compare the 90.27% portfolio margin with the $456.07 shortfall. Choose Startup, then Growth. The summary follows the current selection. Return to all plans before investigating the February spike.
+
+On Customer margins, the top table ranks deficits. The matrix shows whether they recur. The shortfall measure nets each account across selected months, then sums deficits for known owners. A blank customer represents unassigned costs. Those charges enter portfolio spend and stay out of the pricing gap.
+
 ## First open on Windows
 
 1. **Extract All** to a short local folder such as `C:\FinOps`. Keep the project file and both sibling folders together.
 2. Use a recent standard Microsoft Power BI Desktop release. If required by your version, enable Power BI Project (.pbip) and enhanced report format (PBIR) in **File → Options and settings → Options → Preview features**, then restart Desktop.
 3. Open **FinOps/FinOps.pbip** beside the report and semantic model folders. In the full repository this is under `powerbi/`. If Windows has no PBIP association, use Desktop's **File → Open → Browse**, or open **FinOps/FinOps.Report/definition.pbir**.
 4. Select **Home → Refresh**. Allow the import to finish. PBIP contains source definitions and the CSV snapshots inside Power Query. The in-memory data cache is created on refresh.
-5. For an independent check, open **DAX query view**, create a query, paste the contents of **Check-results.dax**, and select **Run**. Expect 12 PASS rows. If a row says CHECK, review refresh messages, query types and model relationships before sharing.
+5. For an independent check, open **DAX query view**, create a query, paste the contents of **Check-results.dax**, and select **Run**. Expect 15 PASS rows. If a row says CHECK, review refresh messages, query types and model relationships before sharing.
 6. Use **File → Save As** and choose **Power BI file (.pbix)** to create a single-file report for sharing. Reopen the saved copy and check the controls.
 
 ## Review the report

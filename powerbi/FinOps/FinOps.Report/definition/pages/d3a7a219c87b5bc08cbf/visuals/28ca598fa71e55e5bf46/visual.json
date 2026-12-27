@@ -5,7 +5,7 @@
     "x": 628,
     "y": 244,
     "width": 790,
-    "height": 586,
+    "height": 276,
     "z": 9000,
     "tabOrder": 9000
   },
@@ -87,7 +87,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Account economics  /  attributed charges only'"
+                  "Value": "'Where is the pricing gap largest?'"
                 }
               }
             },
@@ -195,11 +195,11 @@
                       "Entity": "fact_ai_usage"
                     }
                   },
-                  "Property": "AI Gross Profit"
+                  "Property": "Pricing Shortfall"
                 }
               },
-              "queryRef": "fact_ai_usage.AI Gross Profit",
-              "nativeQueryRef": "AI Gross Profit"
+              "queryRef": "fact_ai_usage.Pricing Shortfall",
+              "nativeQueryRef": "Pricing Shortfall"
             },
             {
               "field": {
@@ -228,10 +228,10 @@
                     "Entity": "fact_ai_usage"
                   }
                 },
-                "Property": "AI Gross Margin %"
+                "Property": "Pricing Shortfall"
               }
             },
-            "direction": "Ascending"
+            "direction": "Descending"
           }
         ]
       }

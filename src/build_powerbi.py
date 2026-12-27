@@ -59,8 +59,10 @@ def measures():
                 fmt = "#,0"
             elif name.endswith("Ratio"):
                 fmt = "0.00"
-            yield dict(name=name, expression=expression.splitlines(), displayFolder=title,
-                       formatString=fmt)
+            measure = dict(name=name, expression=expression.splitlines(), displayFolder=title)
+            if name != "Pricing Review":
+                measure["formatString"] = fmt
+            yield measure
 
 
 def source_table(path):
@@ -241,25 +243,31 @@ def report():
 
     left, right = (22, 244, 860, 310), (898, 244, 520, 310)
     low, side = (22, 570, 860, 260), (898, 570, 520, 260)
-    p = page("Overview", "01    AI cost overview", "FINOPS     /     Synthetic billing    •    Jan – Jun 2025    •    USD")
+    p = page("Overview", "01    Does subscription revenue cover AI costs?", "FINOPS     /     Synthetic billing    •    Jan – Jun 2025    •    USD")
     p.slicers(("Month", MONTH), ("Plan", PLAN))
-    p.cards(COST, REVENUE, MARGIN, "Cost per Task")
+    p.cards(REVENUE, COST, MARGIN, "Pricing Shortfall")
     p.chart(left, "lineChart", "Daily spend and prior week average", DATE,
             [COST, "7-Day Rolling Spend"], tip=True, sort=(DATE, "Ascending"))
     p.chart(right, "clusteredBarChart", "Spend by feature", FEATURE, [COST], [CACHE, RETRY],
             sort=(COST, "Descending"))
-    p.table(low, "Monthly economics", [MONTH, "Tasks", COST, "MoM Spend Delta %", MARGIN, CACHE],
+    p.table((22, 570, 860, 176), "Monthly economics", [MONTH, "Tasks", COST, "MoM Spend Delta %", MARGIN, CACHE],
             (MONTH, "Ascending"))
-    p.chart(side, "clusteredColumnChart", "Spend by model family", FAMILY, [COST], [RETRY])
+    p.add((22, 762, 1396, 68), "card", roles=dict(Values=["Pricing Review"]),
+          objects=dict(labels=obj(color=color(NAVY), fontSize=lit(16)),
+                       categoryLabels=obj(show=lit(False))), bg="#E0F3EF")
+    p.chart((898, 570, 520, 176), "clusteredColumnChart", "Spend by model family", FAMILY,
+            [COST], [RETRY, "Cost per Task"])
 
     p = page("Customer margins", "02    Customer profitability",
              "Right-click a customer ID and choose Drill through → Account detail.")
     p.slicers(("Month", MONTH), ("Plan", PLAN))
-    p.cards(REVENUE, COST, MARGIN, "Loss Accounts")
+    p.cards(REVENUE, COST, "Loss Accounts", "Pricing Shortfall")
     p.chart((22, 244, 590, 586), "clusteredBarChart", "Margin by account", ORG,
             [MARGIN], [COST, REVENUE], sort=(MARGIN, "Ascending"))
-    p.table((628, 244, 790, 586), "Account economics  /  attributed charges only",
-            [ORG, PLAN, REVENUE, COST, "AI Gross Profit", MARGIN], (MARGIN, "Ascending"))
+    p.table((628, 244, 790, 276), "Where is the pricing gap largest?",
+            [ORG, PLAN, REVENUE, COST, "Pricing Shortfall", MARGIN], ("Pricing Shortfall", "Descending"))
+    p.add((628, 536, 790, 294), "pivotTable", "Is the loss recurring?  /  AI margin by month",
+          dict(Rows=[ORG], Columns=[MONTH], Values=[MARGIN]))
 
     p = page("Spend alerts", "03    Spend alerts",
              "A spike exceeds twice the prior seven complete days’ average. Hover for daily detail.")

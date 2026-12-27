@@ -87,7 +87,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cost per Task'"
+                  "Value": "'Pricing Shortfall'"
                 }
               }
             },
@@ -139,11 +139,11 @@
                       "Entity": "fact_ai_usage"
                     }
                   },
-                  "Property": "Cost per Task"
+                  "Property": "Pricing Shortfall"
                 }
               },
-              "queryRef": "fact_ai_usage.Cost per Task",
-              "nativeQueryRef": "Cost per Task"
+              "queryRef": "fact_ai_usage.Pricing Shortfall",
+              "nativeQueryRef": "Pricing Shortfall"
             }
           ]
         }
